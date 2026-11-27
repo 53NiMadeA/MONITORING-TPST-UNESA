@@ -42,6 +42,112 @@
     .page { display: none; min-height: 100vh; }
     .page.active { display: block; }
 
+    /* LANDING / COVER PAGE */
+    .landing-hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 22px;
+      background-color: var(--green);
+      background-image:
+        linear-gradient(180deg, rgba(16, 33, 24, 0.72) 0%, rgba(16, 33, 24, 0.84) 100%),
+        url("assets/cover-tpst.jpg");
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .landing-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .landing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      color: #eef5ef;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 7px 15px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      margin-bottom: 20px;
+    }
+
+    .landing-title {
+      font-family: "Fraunces", Georgia, serif;
+      color: #FFFFFF;
+      font-size: clamp(28px, 4.8vw, 46px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .landing-sub {
+      max-width: 580px;
+      margin: 0 auto 28px;
+      font-size: 14.5px;
+      color: rgba(245, 241, 230, 0.88);
+    }
+
+    .landing-panel {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-align: left;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    .landing-panel-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .landing-loc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .landing-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .landing-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .landing-btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .container {
       max-width: 1080px;
       margin: 0 auto;
@@ -256,7 +362,14 @@
     .summary-item span { display: block; font-size: 12px; color: var(--muted); }
     .summary-item strong { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; }
 
-    .action-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
 
     /* DASHBOARD */
     .dash-top {
@@ -438,8 +551,43 @@
 </head>
 <body>
 
-  <!-- HALAMAN 1: KONFIGURASI -->
-  <section class="page active" id="pageSetup">
+  <!-- HALAMAN 1: LANDING / COVER -->
+  <section class="page active" id="pageLanding">
+    <div class="landing-hero">
+      <div class="landing-inner">
+        <div class="landing-pill">Kolaborasi UNESA × PENS • Sistem Pemantauan Aktivitas</div>
+        <h1 class="landing-title">CCTV Monitoring Pekerja TPST Universitas Negeri Surabaya</h1>
+        <p class="landing-sub">
+          Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets.
+        </p>
+
+        <div class="landing-panel">
+          <div class="landing-panel-label">Pilih lokasi pemantauan</div>
+          <div class="landing-loc-grid">
+            <button class="option selected" id="heroLoc1" onclick="selectLocation('loc1')">
+              <div class="option-title">Lokasi 1</div>
+              <div class="option-sub">Pengolahan Limbah Makanan</div>
+            </button>
+            <button class="option" id="heroLoc2" onclick="selectLocation('loc2')">
+              <div class="option-title">Lokasi 2</div>
+              <div class="option-sub">Pemilahan Sampah Plastik</div>
+            </button>
+          </div>
+
+          <div class="landing-actions">
+            <span class="landing-note">Target log: <strong id="heroSheetLabel">Sheet Limbah Makanan</strong></span>
+            <div class="landing-btn-group">
+              <button class="btn btn-secondary" onclick="goToSetup()">Atur sumber kamera</button>
+              <button class="btn btn-primary" onclick="goToDashboard()">Memulai pemantauan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: KONFIGURASI -->
+  <section class="page" id="pageSetup">
     <div class="container">
       <div class="topbar">
         <div class="brand">
@@ -536,7 +684,8 @@
         </div>
 
         <div class="action-row">
-          <button class="btn btn-primary" onclick="goToDashboard()">Buka dashboard pemantauan</button>
+          <button class="btn btn-secondary" onclick="goToLanding()">Kembali ke halaman depan</button>
+          <button class="btn btn-primary" onclick="goToDashboard()">Memulai pemantauan</button>
         </div>
       </div>
 
@@ -544,7 +693,7 @@
     </div>
   </section>
 
-  <!-- HALAMAN 2: DASHBOARD -->
+  <!-- HALAMAN 3: DASHBOARD -->
   <section class="page" id="pageDashboard">
     <div class="container">
       <div class="dash-top">
@@ -647,6 +796,7 @@
         </p>
 
         <div class="action-row">
+          <button class="btn btn-secondary" onclick="goToLanding()">Halaman depan</button>
           <button class="btn btn-secondary" onclick="goToSetup()">Kembali ke pengaturan</button>
         </div>
       </div>
@@ -719,11 +869,20 @@
 
     const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
 
-    function goToSetup() {
-      document.getElementById("pageDashboard").classList.remove("active");
-      document.getElementById("pageSetup").classList.add("active");
-      syncSourceControls("setup", "dash");
+    function showPage(pageId) {
+      ["pageLanding", "pageSetup", "pageDashboard"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === pageId);
+      });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToLanding() {
+      showPage("pageLanding");
+    }
+
+    function goToSetup() {
+      syncSourceControls("setup", isDash() ? "dash" : "setup");
+      showPage("pageSetup");
     }
 
     function goToDashboard() {
@@ -734,9 +893,7 @@
       document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
       document.getElementById("sheetTargetPill").textContent = loc.sheetName;
 
-      document.getElementById("pageSetup").classList.remove("active");
-      document.getElementById("pageDashboard").classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      showPage("pageDashboard");
       appendLog(`Dashboard dibuka untuk ${loc.name}.`);
     }
 
@@ -865,6 +1022,10 @@
       prevLandmarks = null;
       motionHistory = [];
       latestMotionScore = 0;
+
+      document.getElementById("heroLoc1").classList.toggle("selected", locKey === "loc1");
+      document.getElementById("heroLoc2").classList.toggle("selected", locKey === "loc2");
+      document.getElementById("heroSheetLabel").textContent = loc.sheetName;
 
       document.getElementById("optLoc1").classList.toggle("selected", locKey === "loc1");
       document.getElementById("optLoc2").classList.toggle("selected", locKey === "loc2");
