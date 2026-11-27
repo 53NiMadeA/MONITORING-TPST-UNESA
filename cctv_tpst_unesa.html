@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCTV Monitoring Pekerja TPST UNESA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #F5F1E6;
+      --card: #FFFFFF;
+      --green: #1F3A2C;
+      --green-hover: #2a4d3a;
+      --green-soft: #e8efe9;
+      --text: #2B2B2B;
+      --muted: #6f6b61;
+      --border: #e6dfcd;
+      --border-soft: #efe9da;
+      --ok: #2f7d4f;
+      --ok-soft: #e9f4ec;
+      --warn: #9a6a12;
+      --warn-soft: #fbf3df;
+      --bad: #a63d32;
+      --bad-soft: #fbece9;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 30px 22px 46px;
+    }
+
+    h1, h2, .card-title, .serif {
+      font-family: "Fraunces", Georgia, serif;
+      color: var(--green);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .logo-group { display: flex; align-items: center; gap: 8px; }
+
+    .logo-box {
+      width: 46px;
+      height: 46px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .logo-box img { width: 34px; height: 34px; object-fit: contain; }
+
+    .logo-text {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .x { color: var(--muted); font-size: 12px; }
+
+    .brand h1 { font-size: 18px; line-height: 1.25; }
+    .brand p { font-size: 12.5px; color: var(--muted); }
+
+    .badge {
+      font-size: 12px;
+      color: var(--green);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(43, 43, 43, 0.04), 0 8px 24px rgba(31, 58, 44, 0.04);
+    }
+
+    .card-head { margin-bottom: 18px; }
+
+    .eyebrow {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .card-title { font-size: 18px; }
+    .card-desc { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    /* LOCATION OPTIONS */
+    .location-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .option {
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .option:hover { border-color: var(--green); }
+
+    .option.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .option-title { font-size: 14.5px; font-weight: 500; }
+    .option-sub { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 780px) { .form-grid { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px 13px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      transition: 0.16s ease;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(31, 58, 44, 0.08);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1.5px solid transparent;
+      border-radius: 11px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary { color: #fff; background: var(--green); }
+    .btn-primary:hover { background: var(--green-hover); }
+
+    .btn-secondary {
+      color: var(--green);
+      background: var(--card);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--green); }
+
+    .helper { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--green);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .summary-item {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .summary-item span { display: block; font-size: 12px; color: var(--muted); }
+    .summary-item strong { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; }
+
+    .action-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+    /* DASHBOARD */
+    .dash-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .dash-top h2 { font-size: 26px; line-height: 1.2; }
+    .dash-top p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #b9b3a1; }
+    .dot.online { background: var(--ok); }
+    .dot.offline { background: var(--bad); }
+    .dot.connecting { background: #d9a21b; }
+
+    .monitor {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) { .monitor { grid-template-columns: 1fr; } }
+
+    .video-box {
+      position: relative;
+      background: var(--green);
+      border-radius: 13px;
+      overflow: hidden;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 3;
+      font-size: 12px;
+      color: #fff;
+      background: rgba(31, 58, 44, 0.78);
+      border-radius: 999px;
+      padding: 6px 12px;
+      backdrop-filter: blur(5px);
+    }
+
+    .area { top: 12px; left: 12px; }
+    .motion { bottom: 12px; right: 12px; font-family: "JetBrains Mono", monospace; }
+
+    canvas { width: 100%; height: auto; max-height: 470px; display: block; object-fit: contain; }
+
+    video, #mjpegFallback { display: none; }
+    #mjpegFallback { width: 100%; max-height: 470px; object-fit: contain; }
+
+    .side { display: flex; flex-direction: column; gap: 14px; }
+
+    .status-box {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(43, 43, 43, 0.04);
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .status-pill.active { color: var(--ok); background: var(--ok-soft); }
+    .status-pill.alert { color: var(--bad); background: var(--bad-soft); }
+
+    .status-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+
+    .metric { background: var(--bg); border-radius: 12px; padding: 13px; }
+    .metric span { display: block; font-size: 12px; color: var(--muted); }
+    .metric strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 17px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .sheet-pill {
+      font-size: 12px;
+      color: var(--green);
+      background: var(--green-soft);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .log {
+      height: 175px;
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .log-line { margin-bottom: 5px; word-break: break-word; }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 10px 20px 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN 1: KONFIGURASI -->
+  <section class="page active" id="pageSetup">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo-group">
+            <div class="logo-box">
+              <img src="assets/unesa-logo.png" alt="UNESA"
+                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>UNESA</span>')">
+            </div>
+            <span class="x">×</span>
+            <div class="logo-box">
+              <img src="assets/pens-logo.png" alt="PENS"
+                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>PENS</span>')">
+            </div>
+          </div>
+          <div>
+            <h1>CCTV Monitoring Pekerja TPST UNESA</h1>
+            <p>Kolaborasi UNESA × PENS</p>
+          </div>
+        </div>
+        <span class="badge">Sistem Pemantauan Aktivitas</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="eyebrow">Langkah 1</div>
+          <div class="card-title">Pilih titik lokasi pemantauan</div>
+          <div class="card-desc">Pilih area kerja yang akan dipantau.</div>
+        </div>
+
+        <div class="location-grid">
+          <button class="option selected" id="optLoc1" onclick="selectLocation('loc1')">
+            <div class="option-title">Lokasi 1</div>
+            <div class="option-sub">Pengolahan Limbah Makanan</div>
+          </button>
+          <button class="option" id="optLoc2" onclick="selectLocation('loc2')">
+            <div class="option-title">Lokasi 2</div>
+            <div class="option-sub">Pemilahan Sampah Plastik</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="eyebrow">Langkah 2</div>
+          <div class="card-title">Pilih sumber kamera</div>
+          <div class="card-desc">Gunakan CCTV, kamera laptop, atau IP camera HP.</div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="sourceTypeSelect">Jenis sumber</label>
+            <select id="sourceTypeSelect" onchange="handleSourceTypeChange()">
+              <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
+              <option value="laptop">Kamera Laptop</option>
+              <option value="phone_ip">IP Camera / Kamera HP</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sourceInput" id="sourceInputLabel">URL WHEP MediaMTX</label>
+            <input id="sourceInput" type="text"
+                   value="http://localhost:8889/cctv-limbah/whep"
+                   placeholder="Masukkan URL WHEP atau IP:Port" />
+          </div>
+
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btn-secondary" onclick="handleSourceTypeChange()">Atur ulang</button>
+          </div>
+        </div>
+
+        <p class="helper" id="sourceHelper">
+          Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.
+        </p>
+
+        <div class="summary">
+          <div class="summary-item">
+            <span>Lokasi aktif</span>
+            <strong id="summaryLocation">Pengolahan Limbah Makanan</strong>
+          </div>
+          <div class="summary-item">
+            <span>Sumber kamera</span>
+            <strong id="summarySource">CCTV (WebRTC WHEP)</strong>
+          </div>
+          <div class="summary-item">
+            <span>Target Google Sheets</span>
+            <strong id="summarySheet">Sheet Limbah Makanan</strong>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="goToDashboard()">Buka dashboard pemantauan</button>
+        </div>
+      </div>
+
+      <footer>Proyek Monitoring TPST UNESA • Kolaborasi UNESA × PENS 2026</footer>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: DASHBOARD -->
+  <section class="page" id="pageDashboard">
+    <div class="container">
+      <div class="dash-top">
+        <div>
+          <div class="eyebrow">Dashboard pemantauan</div>
+          <h2 id="dashboardTitle">Pengolahan Limbah Makanan</h2>
+          <p>Pantau aktivitas pekerja, nilai gerakan, dan status kerja secara real-time.</p>
+        </div>
+        <div class="connection">
+          <span class="dot" id="statusDot"></span>
+          <span id="streamStateLabel">Belum terhubung</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="monitor">
+          <div class="video-box">
+            <div class="overlay area" id="areaBadge">Area: Pengolahan Limbah Makanan</div>
+            <canvas id="outputCanvas" width="640" height="360"></canvas>
+            <video id="sourceVideo" playsinline muted autoplay crossorigin="anonymous"></video>
+            <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP HP" />
+            <div class="overlay motion" id="motionBadge">Gerakan: 0.000</div>
+          </div>
+
+          <div class="side">
+            <div class="status-box">
+              <div class="eyebrow">Status pekerja</div>
+              <div class="status-pill alert" id="statusChip">MENINGGALKAN AREA KERJA</div>
+              <p class="status-note" id="statusDesc">Tidak ada orang terdeteksi di kamera.</p>
+
+              <div class="metrics">
+                <div class="metric"><span>Skor gerakan</span><strong id="metricMotion">0.000</strong></div>
+                <div class="metric"><span>Deteksi orang</span><strong id="metricPerson">Tidak</strong></div>
+              </div>
+
+              <div class="meta">
+                <span id="mpEngineLabel">MediaPipe Pose: Memuat...</span>
+                <span>Batas inaktif: 3 menit</span>
+              </div>
+            </div>
+
+            <div class="status-box">
+              <div class="log-head">
+                <div>
+                  <div class="eyebrow">Sinkronisasi tiap 1 menit</div>
+                  <div class="card-title" style="font-size:16px;">Log Google Sheets</div>
+                </div>
+                <span class="sheet-pill" id="sheetTargetPill">Sheet Limbah Makanan</span>
+              </div>
+              <div class="log" id="logConsole"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="eyebrow">Pengaturan</div>
+          <div class="card-title">Sumber video &amp; koneksi</div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="sourceTypeSelectDash">Jenis sumber</label>
+            <select id="sourceTypeSelectDash" onchange="handleSourceTypeChange()">
+              <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
+              <option value="laptop">Kamera Laptop</option>
+              <option value="phone_ip">IP Camera / Kamera HP</option>
+            </select>
+          </div>
+          <div>
+            <label for="sourceInputDash">URL / alamat stream</label>
+            <input id="sourceInputDash" type="text"
+                   value="http://localhost:8889/cctv-limbah/whep"
+                   placeholder="Masukkan URL WHEP atau IP:Port" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="connectStream()">Hubungkan stream</button>
+          </div>
+        </div>
+
+        <p class="helper" id="sourceHelperDash">
+          Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.
+        </p>
+
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="goToSetup()">Kembali ke pengaturan</button>
+        </div>
+      </div>
+
+      <footer>Proyek Monitoring TPST UNESA • Kolaborasi UNESA × PENS 2026</footer>
+    </div>
+  </section>
+
+  <script>
+    const GAS_WEB_APP_URLS = {
+      loc1: "https://script.google.com/macros/s/AKfycbyhxxVFBiX8nLDWafBJdae733WX04iccZ92j0vqY4sY4TPVeXfRCTkKdTs7ZLWFly-2hQ/exec",
+      loc2: "https://script.google.com/macros/s/AKfycbyGsrfsUzCVtPMwPGEkOMb2ObBx281ZBlKw9VBh3vfsUihEKcW_ajx2uF9-Llp8yDR_/exec"
+    };
+
+    const INACTIVE_LIMIT_MS = 3 * 60 * 1000;
+    const LOG_INTERVAL_MS = 60 * 1000;
+    const POSE_INTERVAL_MS = 100;
+    const POSE_MAX_WIDTH = 480;
+
+    const LOCATIONS = {
+      loc1: {
+        name: "Pengolahan Limbah Makanan",
+        sheetName: "Sheet Limbah Makanan",
+        mediamtxPath: "cctv-limbah",
+        motionThreshold: 0.0085,
+        jitterDeadzone: 0.0028,
+        motionWindow: 10,
+        defaultWeight: 0.35,
+        landmarkWeights: { 11:1.5,12:1.5,13:2,14:2,15:2.2,16:2.2,23:1.1,24:1.1 }
+      },
+      loc2: {
+        name: "Pemilahan Sampah Plastik",
+        sheetName: "Sheet Sampah Plastik",
+        mediamtxPath: "cctv-plastik",
+        motionThreshold: 0.0055,
+        jitterDeadzone: 0.002,
+        motionWindow: 10,
+        defaultWeight: 0.25,
+        landmarkWeights: { 11:1.1,12:1.1,13:2.2,14:2.2,15:2.8,16:2.8,23:0.5,24:0.5 }
+      }
+    };
+
+    let currentLocKey = "loc1";
+    let peerConnection = null;
+    let localMediaStream = null;
+    let renderLoopId = null;
+    let mjpegMode = false;
+    let mjpegCorsBlocked = false;
+    let prevLandmarks = null;
+    let latestLandmarks = null;
+    let motionHistory = [];
+    let latestMotionScore = 0;
+    let personDetected = false;
+    let lastActiveTime = Date.now();
+    let currentWorkerStatus = "MENINGGALKAN AREA KERJA";
+    let poseInstance = null;
+    let poseReady = false;
+    let poseBusy = false;
+    let lastPoseSentAt = 0;
+
+    const videoEl = document.getElementById("sourceVideo");
+    const mjpegEl = document.getElementById("mjpegFallback");
+    const canvasEl = document.getElementById("outputCanvas");
+    const ctx = canvasEl.getContext("2d");
+
+    const poseWorkCanvas = document.createElement("canvas");
+    const poseWorkCtx = poseWorkCanvas.getContext("2d");
+
+    const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
+
+    function goToSetup() {
+      document.getElementById("pageDashboard").classList.remove("active");
+      document.getElementById("pageSetup").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToDashboard() {
+      document.getElementById("sourceTypeSelectDash").value = document.getElementById("sourceTypeSelect").value;
+      document.getElementById("sourceInputDash").value = document.getElementById("sourceInput").value;
+      document.getElementById("sourceInputDash").style.display = document.getElementById("sourceInput").style.display;
+
+      const loc = LOCATIONS[currentLocKey];
+      document.getElementById("dashboardTitle").textContent = loc.name;
+      document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
+      document.getElementById("sheetTargetPill").textContent = loc.sheetName;
+
+      document.getElementById("pageSetup").classList.remove("active");
+      document.getElementById("pageDashboard").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      appendLog(`Dashboard dibuka untuk ${loc.name}.`);
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString("id-ID", { hour12: false });
+    }
+
+    function appendLog(message) {
+      const el = document.getElementById("logConsole");
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.textContent = `[${nowTimeStr()}] ${message}`;
+      el.prepend(line);
+    }
+
+    function setStreamState(text, state = "offline") {
+      document.getElementById("streamStateLabel").textContent = text;
+      document.getElementById("statusDot").className = `dot ${state}`;
+    }
+
+    function setMpLabel(text, color = "#6f6b61") {
+      const el = document.getElementById("mpEngineLabel");
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    function loadScriptWithFallback(urls) {
+      return new Promise((resolve, reject) => {
+        let i = 0;
+        const next = () => {
+          if (i >= urls.length) return reject(new Error("Semua CDN MediaPipe gagal dimuat"));
+          const s = document.createElement("script");
+          s.src = urls[i++];
+          s.crossOrigin = "anonymous";
+          s.onload = () => resolve(s.src);
+          s.onerror = next;
+          document.head.appendChild(s);
+        };
+        next();
+      });
+    }
+
+    async function initMediaPipePose() {
+      try {
+        setMpLabel("MediaPipe Pose: Memuat...", "#9a6a12");
+        const poseSrc = await loadScriptWithFallback([
+          "https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js",
+          "https://unpkg.com/@mediapipe/pose/pose.js"
+        ]);
+        await loadScriptWithFallback([
+          "https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js",
+          "https://unpkg.com/@mediapipe/drawing_utils/drawing_utils.js"
+        ]);
+
+        const base = poseSrc.includes("unpkg.com")
+          ? "https://unpkg.com/@mediapipe/pose"
+          : "https://cdn.jsdelivr.net/npm/@mediapipe/pose";
+
+        poseInstance = new window.Pose({ locateFile: f => `${base}/${f}` });
+        poseInstance.setOptions({
+          modelComplexity: 0,
+          smoothLandmarks: true,
+          minDetectionConfidence: 0.35,
+          minTrackingConfidence: 0.35
+        });
+        poseInstance.onResults(onPoseResults);
+
+        poseReady = true;
+        setMpLabel("MediaPipe Pose: Siap", "#2f7d4f");
+        appendLog("MediaPipe Pose berhasil dimuat.");
+      } catch (err) {
+        poseReady = false;
+        setMpLabel("MediaPipe Pose: Gagal dimuat", "#a63d32");
+        appendLog(`Gagal memuat MediaPipe Pose: ${err.message || err}`);
+      }
+    }
+
+    function selectLocation(locKey) {
+      currentLocKey = locKey;
+      const loc = LOCATIONS[locKey];
+
+      prevLandmarks = null;
+      motionHistory = [];
+      latestMotionScore = 0;
+
+      document.getElementById("optLoc1").classList.toggle("selected", locKey === "loc1");
+      document.getElementById("optLoc2").classList.toggle("selected", locKey === "loc2");
+      document.getElementById("summaryLocation").textContent = loc.name;
+      document.getElementById("summarySheet").textContent = loc.sheetName;
+
+      handleSourceTypeChange();
+    }
+
+    function handleSourceTypeChange() {
+      const dash = isDash();
+      const type = document.getElementById(dash ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
+      const input = document.getElementById(dash ? "sourceInputDash" : "sourceInput");
+      const helper = document.getElementById(dash ? "sourceHelperDash" : "sourceHelper");
+      const label = document.getElementById("sourceInputLabel");
+      const loc = LOCATIONS[currentLocKey];
+
+      if (type === "cctv") {
+        input.style.display = "block";
+        input.value = `http://localhost:8889/${loc.mediamtxPath}/whep`;
+        input.placeholder = `http://localhost:8889/${loc.mediamtxPath}/whep`;
+        if (label) label.textContent = "URL WHEP MediaMTX";
+        helper.innerHTML = `Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.`;
+        document.getElementById("summarySource").textContent = "CCTV (WebRTC WHEP)";
+      } else if (type === "laptop") {
+        input.style.display = "none";
+        if (label) label.textContent = "Tidak perlu alamat";
+        helper.innerHTML = `Sistem memakai kamera bawaan laptop melalui <code>getUserMedia</code>.`;
+        document.getElementById("summarySource").textContent = "Kamera Laptop";
+      } else {
+        input.style.display = "block";
+        if (!input.value || input.value.includes("localhost:8889")) input.value = "droidcam";
+        input.placeholder = "Contoh: droidcam atau 10.252.129.250:4747";
+        if (label) label.textContent = "IP Camera / port HP";
+        helper.innerHTML = `Ketik <code>droidcam</code> bila DroidCam Client aktif, atau masukkan IP dan port HP.`;
+        document.getElementById("summarySource").textContent = "IP Camera / Kamera HP";
+      }
+    }
+
+    function normalizePhoneStreamUrl(raw) {
+      let val = (raw || "").trim();
+      if (!val) return "";
+      if (!/^https?:\/\//i.test(val)) val = `http://${val}`;
+      try {
+        const u = new URL(val);
+        if (!u.pathname || u.pathname === "/") u.pathname = "/video";
+        return u.toString();
+      } catch { return val; }
+    }
+
+    function cleanupCurrentSources() {
+      if (renderLoopId) { cancelAnimationFrame(renderLoopId); renderLoopId = null; }
+      if (peerConnection) { peerConnection.close(); peerConnection = null; }
+      if (localMediaStream) { localMediaStream.getTracks().forEach(t => t.stop()); localMediaStream = null; }
+
+      mjpegMode = false;
+      mjpegCorsBlocked = false;
+      poseBusy = false;
+      lastPoseSentAt = 0;
+      mjpegEl.onload = null;
+      mjpegEl.onerror = null;
+      mjpegEl.style.display = "none";
+      mjpegEl.removeAttribute("src");
+      canvasEl.style.display = "block";
+      videoEl.srcObject = null;
+      videoEl.removeAttribute("src");
+      prevLandmarks = null;
+      latestLandmarks = null;
+      motionHistory = [];
+      personDetected = false;
+      latestMotionScore = 0;
+    }
+
+    async function findPhoneCameraDevice() {
+      const temp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === "videoinput");
+      temp.getTracks().forEach(t => t.stop());
+      if (!cams.length) return null;
+
+      appendLog(`Kamera terdeteksi: ${cams.map((d, i) => `${i}: ${d.label || "tanpa label"}`).join(" | ")}`);
+
+      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
+      return cams.find(d => keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
+    }
+
+    async function connectWhep(url) {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      peerConnection = pc;
+      pc.addTransceiver("video", { direction: "recvonly" });
+
+      pc.ontrack = e => {
+        if (!e.streams?.[0]) return;
+        videoEl.srcObject = e.streams[0];
+        videoEl.play().catch(() => {});
+        canvasEl.style.display = "block";
+        mjpegEl.style.display = "none";
+        mjpegMode = false;
+        setStreamState("Stream CCTV aktif", "online");
+        appendLog(`Stream WHEP aktif pada ${LOCATIONS[currentLocKey].name}.`);
+        startProcessingLoop();
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/sdp" },
+        body: pc.localDescription.sdp
+      });
+      if (!res.ok) throw new Error(`WHEP merespons HTTP ${res.status}`);
+      await pc.setRemoteDescription({ type: "answer", sdp: await res.text() });
+    }
+
+    async function connectLaptopCamera() {
+      const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === "videoinput");
+      probe.getTracks().forEach(t => t.stop());
+
+      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
+      const cam = cams.find(d => !keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: cam
+          ? { deviceId: { exact: cam.deviceId }, width: { ideal: 640 }, height: { ideal: 360 } }
+          : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 } },
+        audio: false
+      });
+
+      localMediaStream = stream;
+      videoEl.srcObject = stream;
+      await videoEl.play();
+      canvasEl.style.display = "block";
+      mjpegEl.style.display = "none";
+      mjpegMode = false;
+
+      setStreamState("Kamera laptop aktif", "online");
+      appendLog(`Kamera laptop aktif pada ${LOCATIONS[currentLocKey].name}.`);
+      startProcessingLoop();
+    }
+
+    async function connectPhoneIpStream(raw) {
+      const value = (raw || "").trim();
+
+      if (!value || /^(device|droidcam|hp|phone)$/i.test(value)) {
+        const cam = await findPhoneCameraDevice();
+        if (!cam) throw new Error("Kamera HP/virtual camera tidak ditemukan.");
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { exact: cam.deviceId }, width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: false
+        });
+
+        localMediaStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        canvasEl.style.display = "block";
+        mjpegEl.style.display = "none";
+        mjpegMode = false;
+
+        setStreamState("Kamera HP aktif", "online");
+        appendLog(`Kamera HP terhubung: ${cam.label || "Camera"}.`);
+        startProcessingLoop();
+        return;
+      }
+
+      const url = normalizePhoneStreamUrl(value);
+      setStreamState("Menghubungkan IP camera...", "connecting");
+      appendLog(`Menghubungkan stream: ${url}`);
+
+      videoEl.crossOrigin = "anonymous";
+      videoEl.src = url;
+
+      try {
+        await videoEl.play();
+        canvasEl.style.display = "block";
+        mjpegEl.style.display = "none";
+        mjpegMode = false;
+        setStreamState("Stream IP camera aktif", "online");
+        startProcessingLoop();
+      } catch {
+        mjpegMode = true;
+        mjpegCorsBlocked = false;
+
+        mjpegEl.onload = () => {
+          if (mjpegEl.naturalWidth > 0) {
+            if (mjpegCorsBlocked) {
+              canvasEl.style.display = "none";
+              mjpegEl.style.display = "block";
+            } else {
+              canvasEl.style.display = "block";
+              mjpegEl.style.display = "none";
+              startProcessingLoop();
+            }
+            setStreamState("Stream MJPEG aktif", "online");
+          }
+        };
+
+        mjpegEl.onerror = () => {
+          mjpegEl.style.display = "none";
+          canvasEl.style.display = "block";
+          mjpegMode = false;
+          setStreamState("Gagal memuat IP camera", "offline");
+          appendLog(`Gagal memuat ${url}. Periksa IP, port, atau gunakan DroidCam.`);
+        };
+
+        mjpegEl.src = url;
+      }
+    }
+
+    async function connectStream() {
+      cleanupCurrentSources();
+      const type = document.getElementById("sourceTypeSelectDash").value;
+      const value = document.getElementById("sourceInputDash").value.trim();
+
+      try {
+        if (type === "cctv") {
+          setStreamState("Menghubungkan CCTV...", "connecting");
+          await connectWhep(value);
+        } else if (type === "laptop") {
+          setStreamState("Mengakses kamera laptop...", "connecting");
+          await connectLaptopCamera();
+        } else {
+          await connectPhoneIpStream(value);
+        }
+      } catch (err) {
+        setStreamState("Koneksi gagal", "offline");
+        appendLog(`Error koneksi: ${err.name ? err.name + ": " : ""}${err.message || err}`);
+      }
+    }
+
+    function computeMotion(landmarks) {
+      if (!landmarks?.length) return 0;
+      const loc = LOCATIONS[currentLocKey];
+
+      if (!prevLandmarks || prevLandmarks.length !== landmarks.length) {
+        prevLandmarks = landmarks.map(p => ({ x: p.x, y: p.y }));
+        return 0;
+      }
+
+      let sum = 0, total = 0;
+      for (let i = 0; i < landmarks.length; i++) {
+        if ((landmarks[i].visibility ?? 1) > 0.45) {
+          const raw = Math.hypot(landmarks[i].x - prevLandmarks[i].x, landmarks[i].y - prevLandmarks[i].y);
+          const clean = raw > loc.jitterDeadzone ? raw - loc.jitterDeadzone : 0;
+          const w = loc.landmarkWeights[i] ?? loc.defaultWeight;
+          sum += clean * w;
+          total += w;
+        }
+      }
+
+      prevLandmarks = landmarks.map(p => ({ x: p.x, y: p.y }));
+      motionHistory.push(total ? sum / total : 0);
+      if (motionHistory.length > loc.motionWindow) motionHistory.shift();
+
+      return motionHistory.reduce((a, b) => a + b, 0) / motionHistory.length;
+    }
+
+    function updateWorkerStatus() {
+      const chip = document.getElementById("statusChip");
+      const desc = document.getElementById("statusDesc");
+      const loc = LOCATIONS[currentLocKey];
+      const now = Date.now();
+
+      document.getElementById("metricMotion").textContent = latestMotionScore.toFixed(3);
+      document.getElementById("metricPerson").textContent = personDetected ? "Terdeteksi" : "Tidak";
+      document.getElementById("motionBadge").textContent = `Gerakan: ${latestMotionScore.toFixed(3)}`;
+
+      if (!personDetected) {
+        currentWorkerStatus = "MENINGGALKAN AREA KERJA";
+        chip.className = "status-pill alert";
+        chip.textContent = currentWorkerStatus;
+        desc.textContent = "Tidak ada orang terdeteksi di kamera.";
+        return;
+      }
+
+      if (latestMotionScore >= loc.motionThreshold) {
+        lastActiveTime = now;
+        currentWorkerStatus = "BEKERJA AKTIF";
+        chip.className = "status-pill active";
+        chip.textContent = currentWorkerStatus;
+        desc.textContent = `Pekerja aktif bergerak di ${loc.name}.`;
+      } else {
+        const idle = now - lastActiveTime;
+        if (idle >= INACTIVE_LIMIT_MS) {
+          currentWorkerStatus = "DIAM / INAKTIF (>3 MENIT)";
+          chip.className = "status-pill alert";
+          chip.textContent = currentWorkerStatus;
+          desc.textContent = "Tidak ada gerakan signifikan selama 3 menit atau lebih.";
+        } else {
+          currentWorkerStatus = "MENUNGGU / GERAKAN RENDAH";
+          chip.className = "status-pill";
+          chip.textContent = currentWorkerStatus;
+          desc.textContent = `Orang terdeteksi; durasi diam ${Math.floor(idle / 1000)} detik.`;
+        }
+      }
+    }
+
+    function onPoseResults(results) {
+      if (results.poseLandmarks?.length) {
+        personDetected = true;
+        latestLandmarks = results.poseLandmarks;
+        latestMotionScore = computeMotion(results.poseLandmarks);
+      } else {
+        personDetected = false;
+        latestLandmarks = null;
+        latestMotionScore = 0;
+        motionHistory = [];
+        prevLandmarks = null;
+      }
+      updateWorkerStatus();
+    }
+
+    function drawFrame(source, w, h) {
+      if (canvasEl.width !== w || canvasEl.height !== h) {
+        canvasEl.width = w;
+        canvasEl.height = h;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(source, 0, 0, w, h);
+
+      if (personDetected && latestLandmarks) {
+        if (window.drawConnectors && window.POSE_CONNECTIONS) {
+          window.drawConnectors(ctx, latestLandmarks, window.POSE_CONNECTIONS, { color: "#F5F1E6", lineWidth: 3 });
+        }
+        if (window.drawLandmarks) {
+          window.drawLandmarks(ctx, latestLandmarks, { color: "#f2b84b", radius: 4 });
+        }
+      }
+    }
+
+    function sendToPose(source, w, h, now) {
+      if (!poseReady || !poseInstance || poseBusy) return;
+      if (now - lastPoseSentAt < POSE_INTERVAL_MS) return;
+
+      lastPoseSentAt = now;
+      poseBusy = true;
+
+      const scale = Math.min(1, POSE_MAX_WIDTH / w);
+      const workW = Math.max(160, Math.round(w * scale));
+      const workH = Math.max(120, Math.round(h * scale));
+
+      if (poseWorkCanvas.width !== workW || poseWorkCanvas.height !== workH) {
+        poseWorkCanvas.width = workW;
+        poseWorkCanvas.height = workH;
+      }
+
+      poseWorkCtx.drawImage(source, 0, 0, workW, workH);
+
+      poseInstance
+        .send({ image: poseWorkCanvas })
+        .catch(err => appendLog(`Peringatan Pose: ${err.message || err}`))
+        .finally(() => { poseBusy = false; });
+    }
+
+    function processFrame(now = performance.now()) {
+      if (!mjpegMode && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        drawFrame(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+        sendToPose(videoEl, videoEl.videoWidth, videoEl.videoHeight, now);
+      } else if (mjpegMode && !mjpegCorsBlocked && mjpegEl.complete && mjpegEl.naturalWidth > 0) {
+        try {
+          drawFrame(mjpegEl, mjpegEl.naturalWidth, mjpegEl.naturalHeight);
+          sendToPose(mjpegEl, mjpegEl.naturalWidth, mjpegEl.naturalHeight, now);
+        } catch {
+          mjpegCorsBlocked = true;
+          canvasEl.style.display = "none";
+          mjpegEl.style.display = "block";
+          appendLog("Stream IP HP terblokir CORS; gunakan DroidCam agar pose dapat dianalisis.");
+        }
+      }
+      renderLoopId = requestAnimationFrame(processFrame);
+    }
+
+    function startProcessingLoop() {
+      if (renderLoopId) cancelAnimationFrame(renderLoopId);
+      renderLoopId = requestAnimationFrame(processFrame);
+    }
+
+    async function sendLogToSheets() {
+      const loc = LOCATIONS[currentLocKey];
+      const url = GAS_WEB_APP_URLS[currentLocKey];
+
+      const payload = {
+        timestamp: new Date().toISOString(),
+        location: loc.name,
+        sheet: loc.sheetName,
+        status: currentWorkerStatus,
+        motionScore: Number(latestMotionScore.toFixed(4)),
+        note: document.getElementById("statusDesc")?.textContent?.trim() || ""
+      };
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        appendLog(`Terkirim ke ${loc.sheetName}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
+      } catch (err) {
+        appendLog(`Gagal kirim ke ${loc.sheetName}: ${err.message || err}`);
+      }
+    }
+
+    initMediaPipePose();
+    selectLocation("loc1");
+    updateWorkerStatus();
+    setInterval(sendLogToSheets, LOG_INTERVAL_MS);
+  </script>
+</body>
+</html>
