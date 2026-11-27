@@ -101,51 +101,70 @@
       color: rgba(245, 241, 230, 0.88);
     }
 
-    .landing-panel {
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .landing-cta {
+      padding: 13px 28px;
+      font-size: 15px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    /* LOGIN PAGE */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 22px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
-      padding: 22px;
-      text-align: left;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      padding: 28px 26px;
+      box-shadow: 0 1px 2px rgba(43, 43, 43, 0.04), 0 12px 32px rgba(31, 58, 44, 0.07);
     }
 
-    .landing-panel-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .landing-loc-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    .login-brand {
+      display: flex;
+      align-items: center;
       gap: 12px;
       margin-bottom: 20px;
     }
 
-    .landing-actions {
+    .login-brand h2 { font-size: 20px; line-height: 1.25; }
+    .login-brand p { font-size: 12.5px; color: var(--muted); }
+
+    .login-field { margin-bottom: 14px; }
+
+    .login-error {
+      display: none;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--bad);
+      background: var(--bad-soft);
+      border: 1px solid #ebc9c4;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .login-error.show { display: block; }
+
+    .login-footer-actions {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      padding-top: 14px;
+      margin-top: 20px;
+      padding-top: 16px;
       border-top: 1px solid var(--border-soft);
     }
 
     .landing-note {
       font-size: 12.5px;
       color: var(--muted);
-    }
-
-    .landing-btn-group {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
     .container {
@@ -198,6 +217,13 @@
 
     .brand h1 { font-size: 18px; line-height: 1.25; }
     .brand p { font-size: 12.5px; color: var(--muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .badge {
       font-size: 12px;
@@ -317,6 +343,12 @@
       white-space: nowrap;
     }
 
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 12.5px;
+      border-radius: 999px;
+    }
+
     .btn-primary { color: #fff; background: var(--green); }
     .btn-primary:hover { background: var(--green-hover); }
 
@@ -364,7 +396,7 @@
 
     .action-row {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
@@ -560,45 +592,69 @@
         <p class="landing-sub">
           Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets.
         </p>
+        <button class="btn btn-primary landing-cta" onclick="goToLogin('pageSetup')">Login</button>
+      </div>
+    </div>
+  </section>
 
-        <div class="landing-panel">
-          <div class="landing-panel-label">Pilih lokasi pemantauan</div>
-          <div class="landing-loc-grid">
-            <button class="option selected" id="heroLoc1" onclick="selectLocation('loc1')">
-              <div class="option-title">Lokasi 1</div>
-              <div class="option-sub">Pengolahan Limbah Makanan</div>
-            </button>
-            <button class="option" id="heroLoc2" onclick="selectLocation('loc2')">
-              <div class="option-title">Lokasi 2</div>
-              <div class="option-sub">Pemilahan Sampah Plastik</div>
-            </button>
-          </div>
-
-          <div class="landing-actions">
-            <span class="landing-note">Target log: <strong id="heroSheetLabel">Sheet Limbah Makanan</strong></span>
-            <div class="landing-btn-group">
-              <button class="btn btn-secondary" onclick="goToSetup()">Atur sumber kamera</button>
-              <button class="btn btn-primary" onclick="goToDashboard()">Memulai pemantauan</button>
+  <!-- HALAMAN 2: LOGIN -->
+  <section class="page" id="pageLogin">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="logo-group">
+            <div class="logo-box">
+              <img data-brand-logo="unesa" src="assets/State_University_of_Surabaya_logo.png" alt="UNESA"
+                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>UNESA</span>')">
+            </div>
+            <span class="x">×</span>
+            <div class="logo-box">
+              <img data-brand-logo="pens" src="assets/Logo-PENS_PNG.png" alt="PENS"
+                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>PENS</span>')">
             </div>
           </div>
+          <div>
+            <h2>Login Petugas</h2>
+            <p>CCTV Monitoring TPST UNESA</p>
+          </div>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="login-field">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="Masukkan username" required />
+          </div>
+
+          <div class="login-field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;" type="submit">Masuk &amp; atur lokasi / kamera</button>
+
+          <div class="login-error" id="loginError">Username atau password salah. Silakan periksa kembali.</div>
+        </form>
+
+        <div class="login-footer-actions">
+          <span class="landing-note">Akses terbatas operator</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HALAMAN 2: KONFIGURASI -->
+  <!-- HALAMAN 3: PILIH LOKASI & ATUR KAMERA -->
   <section class="page" id="pageSetup">
     <div class="container">
       <div class="topbar">
         <div class="brand">
           <div class="logo-group">
             <div class="logo-box">
-              <img src="assets/unesa-logo.png" alt="UNESA"
+              <img data-brand-logo="unesa" src="assets/State_University_of_Surabaya_logo.png" alt="UNESA"
                    onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>UNESA</span>')">
             </div>
             <span class="x">×</span>
             <div class="logo-box">
-              <img src="assets/pens-logo.png" alt="PENS"
+              <img data-brand-logo="pens" src="assets/Logo-PENS_PNG.png" alt="PENS"
                    onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>PENS</span>')">
             </div>
           </div>
@@ -607,7 +663,10 @@
             <p>Kolaborasi UNESA × PENS</p>
           </div>
         </div>
-        <span class="badge">Sistem Pemantauan Aktivitas</span>
+        <div class="topbar-right">
+          <span class="badge">Sistem Pemantauan Aktivitas</span>
+          <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
+        </div>
       </div>
 
       <div class="card">
@@ -684,8 +743,7 @@
         </div>
 
         <div class="action-row">
-          <button class="btn btn-secondary" onclick="goToLanding()">Kembali ke halaman depan</button>
-          <button class="btn btn-primary" onclick="goToDashboard()">Memulai pemantauan</button>
+          <button class="btn btn-primary" onclick="goToDashboard()">Buka dashboard</button>
         </div>
       </div>
 
@@ -693,7 +751,7 @@
     </div>
   </section>
 
-  <!-- HALAMAN 3: DASHBOARD -->
+  <!-- HALAMAN 4: DASHBOARD -->
   <section class="page" id="pageDashboard">
     <div class="container">
       <div class="dash-top">
@@ -702,9 +760,12 @@
           <h2 id="dashboardTitle">Pengolahan Limbah Makanan</h2>
           <p>Pantau aktivitas pekerja, nilai gerakan, dan status kerja secara real-time.</p>
         </div>
-        <div class="connection">
-          <span class="dot" id="statusDot"></span>
-          <span id="streamStateLabel">Belum terhubung</span>
+        <div class="topbar-right">
+          <div class="connection">
+            <span class="dot" id="statusDot"></span>
+            <span id="streamStateLabel">Belum terhubung</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
         </div>
       </div>
 
@@ -796,8 +857,7 @@
         </p>
 
         <div class="action-row">
-          <button class="btn btn-secondary" onclick="goToLanding()">Halaman depan</button>
-          <button class="btn btn-secondary" onclick="goToSetup()">Kembali ke pengaturan</button>
+          <button class="btn btn-secondary" onclick="goToSetup()">Pilih lokasi &amp; atur kamera</button>
         </div>
       </div>
 
@@ -806,6 +866,15 @@
   </section>
 
   <script>
+    const AUTH_USER = "user123";
+    const AUTH_PASS = "user123";
+    const AUTH_SESSION_KEY = "tpst_unesa_logged_in";
+
+    const LOGO_ASSETS = {
+      unesa: "assets/State_University_of_Surabaya_logo.png",
+      pens: "assets/Logo-PENS_PNG.png"
+    };
+
     const GAS_WEB_APP_URLS = {
       loc1: "https://script.google.com/macros/s/AKfycbyhxxVFBiX8nLDWafBJdae733WX04iccZ92j0vqY4sY4TPVeXfRCTkKdTs7ZLWFly-2hQ/exec",
       loc2: "https://script.google.com/macros/s/AKfycbyGsrfsUzCVtPMwPGEkOMb2ObBx281ZBlKw9VBh3vfsUihEKcW_ajx2uF9-Llp8yDR_/exec"
@@ -840,6 +909,7 @@
     };
 
     let currentLocKey = "loc1";
+    let pendingTargetPage = "pageSetup";
     let peerConnection = null;
     let localMediaStream = null;
     let renderLoopId = null;
@@ -868,33 +938,86 @@
     const poseWorkCtx = poseWorkCanvas.getContext("2d");
 
     const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
+    const isAuthenticated = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
+
+    function applyBrandLogos() {
+      document.querySelectorAll("img[data-brand-logo]").forEach(img => {
+        const key = img.getAttribute("data-brand-logo");
+        if (LOGO_ASSETS[key] && img.getAttribute("src") !== LOGO_ASSETS[key]) {
+          img.src = LOGO_ASSETS[key];
+        }
+      });
+    }
 
     function showPage(pageId) {
-      ["pageLanding", "pageSetup", "pageDashboard"].forEach(id => {
+      ["pageLanding", "pageLogin", "pageSetup", "pageDashboard"].forEach(id => {
         document.getElementById(id).classList.toggle("active", id === pageId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function goToLanding() {
+    function openProtectedTarget(targetPage) {
+      if (targetPage === "pageDashboard") {
+        syncSourceControls("dash", "setup");
+        const loc = LOCATIONS[currentLocKey];
+        document.getElementById("dashboardTitle").textContent = loc.name;
+        document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
+        document.getElementById("sheetTargetPill").textContent = loc.sheetName;
+        showPage("pageDashboard");
+        appendLog(`Dashboard dibuka untuk ${loc.name}.`);
+      } else {
+        syncSourceControls("setup", isDash() ? "dash" : "setup");
+        showPage("pageSetup");
+      }
+    }
+
+    function goToLogin(targetPage = "pageSetup") {
+      pendingTargetPage = targetPage;
+      document.getElementById("loginError").classList.remove("show");
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
+      showPage("pageLogin");
+      setTimeout(() => document.getElementById("loginUsername").focus(), 50);
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const user = document.getElementById("loginUsername").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+
+      if (user === AUTH_USER && pass === AUTH_PASS) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+        errEl.classList.remove("show");
+        openProtectedTarget(pendingTargetPage);
+      } else {
+        errEl.classList.add("show");
+      }
+    }
+
+    function logoutUser() {
+      cleanupCurrentSources();
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      setStreamState("Belum terhubung", "offline");
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      updateWorkerStatus();
       showPage("pageLanding");
     }
 
     function goToSetup() {
-      syncSourceControls("setup", isDash() ? "dash" : "setup");
-      showPage("pageSetup");
+      if (!isAuthenticated()) {
+        goToLogin("pageSetup");
+        return;
+      }
+      openProtectedTarget("pageSetup");
     }
 
     function goToDashboard() {
-      syncSourceControls("dash", "setup");
-
-      const loc = LOCATIONS[currentLocKey];
-      document.getElementById("dashboardTitle").textContent = loc.name;
-      document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
-      document.getElementById("sheetTargetPill").textContent = loc.sheetName;
-
-      showPage("pageDashboard");
-      appendLog(`Dashboard dibuka untuk ${loc.name}.`);
+      if (!isAuthenticated()) {
+        goToLogin("pageSetup");
+        return;
+      }
+      openProtectedTarget("pageDashboard");
     }
 
     function syncSourceControls(targetView, sourceView) {
@@ -1022,10 +1145,6 @@
       prevLandmarks = null;
       motionHistory = [];
       latestMotionScore = 0;
-
-      document.getElementById("heroLoc1").classList.toggle("selected", locKey === "loc1");
-      document.getElementById("heroLoc2").classList.toggle("selected", locKey === "loc2");
-      document.getElementById("heroSheetLabel").textContent = loc.sheetName;
 
       document.getElementById("optLoc1").classList.toggle("selected", locKey === "loc1");
       document.getElementById("optLoc2").classList.toggle("selected", locKey === "loc2");
@@ -1512,6 +1631,7 @@
       }
     }
 
+    applyBrandLogos();
     initMediaPipePose();
     selectLocation("loc1");
     updateWorkerStatus();
