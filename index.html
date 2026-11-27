@@ -68,6 +68,46 @@
       color: #fff;
     }
 
+    .landing-logos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .landing-logo-box {
+      width: 56px;
+      height: 56px;
+      background: transparent;
+      border: none;
+      display: grid;
+      place-items: center;
+      overflow: visible;
+    }
+
+    .landing-logo-box img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+    }
+
+    .landing-logo-box .logo-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .landing-x {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
     .landing-pill {
       display: inline-flex;
       align-items: center;
@@ -192,20 +232,19 @@
 
     .brand { display: flex; align-items: center; gap: 14px; }
 
-    .logo-group { display: flex; align-items: center; gap: 8px; }
+    .logo-group { display: flex; align-items: center; gap: 10px; }
 
     .logo-box {
-      width: 46px;
-      height: 46px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
+      width: 48px;
+      height: 48px;
+      background: transparent;
+      border: none;
       display: grid;
       place-items: center;
-      overflow: hidden;
+      overflow: visible;
     }
 
-    .logo-box img { width: 34px; height: 34px; object-fit: contain; }
+    .logo-box img { width: 44px; height: 44px; object-fit: contain; }
 
     .logo-text {
       font-size: 10px;
@@ -587,7 +626,24 @@
   <section class="page active" id="pageLanding">
     <div class="landing-hero">
       <div class="landing-inner">
-        <div class="landing-pill">Kolaborasi UNESA × PENS • Sistem Pemantauan Aktivitas</div>
+        <div class="landing-logos">
+          <div class="landing-logo-box">
+            <img data-brand-logo="unesa" src="assets/State_University_of_Surabaya_logo.png" alt="UNESA"
+                 onload="handleLogoLoad(this)"
+                 onerror="handleLogoError(this, 'UNESA')">
+          </div>
+          <span class="landing-x">×</span>
+          <div class="landing-logo-box">
+            <img data-brand-logo="pens" src="assets/Logo-PENS_PNG.png" alt="PENS"
+                 onload="handleLogoLoad(this)"
+                 onerror="handleLogoError(this, 'PENS')">
+          </div>
+        </div>
+
+        <div>
+          <div class="landing-pill">Kolaborasi UNESA × PENS • Sistem Pemantauan Aktivitas</div>
+        </div>
+
         <h1 class="landing-title">CCTV Monitoring Pekerja TPST Universitas Negeri Surabaya</h1>
         <p class="landing-sub">
           Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets.
@@ -605,12 +661,14 @@
           <div class="logo-group">
             <div class="logo-box">
               <img data-brand-logo="unesa" src="assets/State_University_of_Surabaya_logo.png" alt="UNESA"
-                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>UNESA</span>')">
+                   onload="handleLogoLoad(this)"
+                   onerror="handleLogoError(this, 'UNESA')">
             </div>
             <span class="x">×</span>
             <div class="logo-box">
               <img data-brand-logo="pens" src="assets/Logo-PENS_PNG.png" alt="PENS"
-                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>PENS</span>')">
+                   onload="handleLogoLoad(this)"
+                   onerror="handleLogoError(this, 'PENS')">
             </div>
           </div>
           <div>
@@ -650,12 +708,14 @@
           <div class="logo-group">
             <div class="logo-box">
               <img data-brand-logo="unesa" src="assets/State_University_of_Surabaya_logo.png" alt="UNESA"
-                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>UNESA</span>')">
+                   onload="handleLogoLoad(this)"
+                   onerror="handleLogoError(this, 'UNESA')">
             </div>
             <span class="x">×</span>
             <div class="logo-box">
               <img data-brand-logo="pens" src="assets/Logo-PENS_PNG.png" alt="PENS"
-                   onerror="this.remove(); this.parentNode.insertAdjacentHTML('beforeend','<span class=logo-text>PENS</span>')">
+                   onload="handleLogoLoad(this)"
+                   onerror="handleLogoError(this, 'PENS')">
             </div>
           </div>
           <div>
@@ -939,6 +999,19 @@
 
     const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
     const isAuthenticated = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
+
+    function handleLogoLoad(img) {
+      img.style.display = "block";
+      const fb = img.parentNode && img.parentNode.querySelector(".logo-text");
+      if (fb) fb.remove();
+    }
+
+    function handleLogoError(img, fallbackText) {
+      img.style.display = "none";
+      if (img.parentNode && !img.parentNode.querySelector(".logo-text")) {
+        img.parentNode.insertAdjacentHTML("beforeend", `<span class="logo-text">${fallbackText}</span>`);
+      }
+    }
 
     function applyBrandLogos() {
       document.querySelectorAll("img[data-brand-logo]").forEach(img => {
