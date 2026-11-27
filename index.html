@@ -163,7 +163,16 @@
       align-items: end;
     }
 
-    @media (max-width: 780px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-grid-dash {
+      display: grid;
+      grid-template-columns: 240px 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid, .form-grid-dash { grid-template-columns: 1fr; }
+    }
 
     label {
       display: block;
@@ -211,6 +220,13 @@
       border-color: var(--border);
     }
     .btn-secondary:hover { border-color: var(--green); }
+
+    .btn-danger {
+      color: var(--bad);
+      background: var(--bad-soft);
+      border-color: #ebc9c4;
+    }
+    .btn-danger:hover { background: #f5dbd7; }
 
     .helper { font-size: 13px; color: var(--muted); margin-top: 12px; }
 
@@ -366,7 +382,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .sheet-pill {
@@ -377,8 +393,30 @@
       padding: 5px 11px;
     }
 
+    .sync-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sync-meta strong {
+      color: var(--green);
+      font-weight: 500;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+    }
+
     .log {
-      height: 175px;
+      height: 160px;
       overflow-y: auto;
       background: var(--bg);
       border-radius: 11px;
@@ -447,7 +485,7 @@
         <div class="card-head">
           <div class="eyebrow">Langkah 2</div>
           <div class="card-title">Pilih sumber kamera</div>
-          <div class="card-desc">Gunakan CCTV, kamera laptop, atau IP camera HP.</div>
+          <div class="card-desc">Gunakan CCTV, kamera laptop, kamera HP langsung, atau IP camera.</div>
         </div>
 
         <div class="form-grid">
@@ -456,7 +494,8 @@
             <select id="sourceTypeSelect" onchange="handleSourceTypeChange()">
               <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
               <option value="laptop">Kamera Laptop</option>
-              <option value="phone_ip">IP Camera / Kamera HP</option>
+              <option value="phone_cam">Kamera HP</option>
+              <option value="phone_ip">IP Camera</option>
             </select>
           </div>
 
@@ -465,6 +504,10 @@
             <input id="sourceInput" type="text"
                    value="http://localhost:8889/cctv-limbah/whep"
                    placeholder="Masukkan URL WHEP atau IP:Port" />
+            <select id="phoneFacingSelect" style="display:none;" onchange="handlePhoneFacingChange()">
+              <option value="environment">Kamera Belakang (Utama)</option>
+              <option value="user">Kamera Depan</option>
+            </select>
           </div>
 
           <div>
@@ -522,7 +565,7 @@
             <div class="overlay area" id="areaBadge">Area: Pengolahan Limbah Makanan</div>
             <canvas id="outputCanvas" width="640" height="360"></canvas>
             <video id="sourceVideo" playsinline muted autoplay crossorigin="anonymous"></video>
-            <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP HP" />
+            <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP Camera" />
             <div class="overlay motion" id="motionBadge">Gerakan: 0.000</div>
           </div>
 
@@ -551,6 +594,12 @@
                 </div>
                 <span class="sheet-pill" id="sheetTargetPill">Sheet Limbah Makanan</span>
               </div>
+
+              <div class="sync-meta">
+                <span>Log terakhir: <strong id="lastSentLabel">Belum ada</strong></span>
+                <span>Log berikutnya: <strong id="nextLogCountdown">01:00</strong></span>
+              </div>
+
               <div class="log" id="logConsole"></div>
             </div>
           </div>
@@ -563,24 +612,33 @@
           <div class="card-title">Sumber video &amp; koneksi</div>
         </div>
 
-        <div class="form-grid">
+        <div class="form-grid-dash">
           <div>
             <label for="sourceTypeSelectDash">Jenis sumber</label>
             <select id="sourceTypeSelectDash" onchange="handleSourceTypeChange()">
               <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
               <option value="laptop">Kamera Laptop</option>
-              <option value="phone_ip">IP Camera / Kamera HP</option>
+              <option value="phone_cam">Kamera HP</option>
+              <option value="phone_ip">IP Camera</option>
             </select>
           </div>
           <div>
-            <label for="sourceInputDash">URL / alamat stream</label>
+            <label for="sourceInputDash" id="sourceInputLabelDash">URL / alamat stream</label>
             <input id="sourceInputDash" type="text"
                    value="http://localhost:8889/cctv-limbah/whep"
                    placeholder="Masukkan URL WHEP atau IP:Port" />
+            <select id="phoneFacingSelectDash" style="display:none;" onchange="handlePhoneFacingChange()">
+              <option value="environment">Kamera Belakang (Utama)</option>
+              <option value="user">Kamera Depan</option>
+            </select>
           </div>
           <div>
             <label>&nbsp;</label>
             <button class="btn btn-primary" onclick="connectStream()">Hubungkan stream</button>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btn-danger" onclick="disconnectStream()">Putuskan</button>
           </div>
         </div>
 
@@ -643,6 +701,8 @@
     let latestMotionScore = 0;
     let personDetected = false;
     let lastActiveTime = Date.now();
+    let lastLogSentAt = Date.now();
+    let lastLogTimeLabel = "Belum ada";
     let currentWorkerStatus = "MENINGGALKAN AREA KERJA";
     let poseInstance = null;
     let poseReady = false;
@@ -662,13 +722,12 @@
     function goToSetup() {
       document.getElementById("pageDashboard").classList.remove("active");
       document.getElementById("pageSetup").classList.add("active");
+      syncSourceControls("setup", "dash");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function goToDashboard() {
-      document.getElementById("sourceTypeSelectDash").value = document.getElementById("sourceTypeSelect").value;
-      document.getElementById("sourceInputDash").value = document.getElementById("sourceInput").value;
-      document.getElementById("sourceInputDash").style.display = document.getElementById("sourceInput").style.display;
+      syncSourceControls("dash", "setup");
 
       const loc = LOCATIONS[currentLocKey];
       document.getElementById("dashboardTitle").textContent = loc.name;
@@ -679,6 +738,38 @@
       document.getElementById("pageDashboard").classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       appendLog(`Dashboard dibuka untuk ${loc.name}.`);
+    }
+
+    function syncSourceControls(targetView, sourceView) {
+      const targetType = document.getElementById(targetView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
+      const sourceType = document.getElementById(sourceView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
+      const targetInput = document.getElementById(targetView === "dash" ? "sourceInputDash" : "sourceInput");
+      const sourceInput = document.getElementById(sourceView === "dash" ? "sourceInputDash" : "sourceInput");
+      const targetFacing = document.getElementById(targetView === "dash" ? "phoneFacingSelectDash" : "phoneFacingSelect");
+      const sourceFacing = document.getElementById(sourceView === "dash" ? "phoneFacingSelectDash" : "phoneFacingSelect");
+
+      targetType.value = sourceType.value;
+      targetInput.value = sourceInput.value;
+      targetFacing.value = sourceFacing.value;
+      applySourceUiState(targetView, { resetDefault: false });
+    }
+
+    function updateSourceSummary(type, facingValue = "environment") {
+      const summaryEl = document.getElementById("summarySource");
+      if (!summaryEl) return;
+      if (type === "cctv") summaryEl.textContent = "CCTV (WebRTC WHEP)";
+      else if (type === "laptop") summaryEl.textContent = "Kamera Laptop";
+      else if (type === "phone_cam") {
+        summaryEl.textContent = facingValue === "user" ? "Kamera HP (Depan)" : "Kamera HP (Belakang)";
+      } else summaryEl.textContent = "IP Camera";
+    }
+
+    function handlePhoneFacingChange() {
+      const dash = isDash();
+      const facing = document.getElementById(dash ? "phoneFacingSelectDash" : "phoneFacingSelect").value;
+      const otherFacing = document.getElementById(dash ? "phoneFacingSelect" : "phoneFacingSelectDash");
+      otherFacing.value = facing;
+      updateSourceSummary("phone_cam", facing);
     }
 
     function nowTimeStr() {
@@ -702,6 +793,18 @@
       const el = document.getElementById("mpEngineLabel");
       el.textContent = text;
       el.style.color = color;
+    }
+
+    function updateSyncCountdownUi() {
+      const remainingMs = Math.max(0, LOG_INTERVAL_MS - (Date.now() - lastLogSentAt));
+      const totalSec = Math.ceil(remainingMs / 1000);
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+
+      const nextEl = document.getElementById("nextLogCountdown");
+      const lastEl = document.getElementById("lastSentLabel");
+      if (nextEl) nextEl.textContent = `${mins}:${secs}`;
+      if (lastEl) lastEl.textContent = lastLogTimeLabel;
     }
 
     function loadScriptWithFallback(urls) {
@@ -768,37 +871,56 @@
       document.getElementById("summaryLocation").textContent = loc.name;
       document.getElementById("summarySheet").textContent = loc.sheetName;
 
-      handleSourceTypeChange();
+      applySourceUiState(isDash() ? "dash" : "setup", { resetDefault: true });
     }
 
-    function handleSourceTypeChange() {
-      const dash = isDash();
-      const type = document.getElementById(dash ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
-      const input = document.getElementById(dash ? "sourceInputDash" : "sourceInput");
-      const helper = document.getElementById(dash ? "sourceHelperDash" : "sourceHelper");
-      const label = document.getElementById("sourceInputLabel");
+    function applySourceUiState(view = "setup", { resetDefault = true } = {}) {
+      const isDashboardView = view === "dash";
+      const type = document.getElementById(isDashboardView ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
+      const input = document.getElementById(isDashboardView ? "sourceInputDash" : "sourceInput");
+      const facingSelect = document.getElementById(isDashboardView ? "phoneFacingSelectDash" : "phoneFacingSelect");
+      const helper = document.getElementById(isDashboardView ? "sourceHelperDash" : "sourceHelper");
+      const label = document.getElementById(isDashboardView ? "sourceInputLabelDash" : "sourceInputLabel");
       const loc = LOCATIONS[currentLocKey];
 
       if (type === "cctv") {
         input.style.display = "block";
-        input.value = `http://localhost:8889/${loc.mediamtxPath}/whep`;
+        facingSelect.style.display = "none";
+        if (resetDefault) {
+          input.value = `http://localhost:8889/${loc.mediamtxPath}/whep`;
+        }
         input.placeholder = `http://localhost:8889/${loc.mediamtxPath}/whep`;
-        if (label) label.textContent = "URL WHEP MediaMTX";
-        helper.innerHTML = `Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.`;
-        document.getElementById("summarySource").textContent = "CCTV (WebRTC WHEP)";
+        if (label) label.textContent = isDashboardView ? "URL / alamat stream WHEP" : "URL WHEP MediaMTX";
+        helper.innerHTML = `Pastikan <code>mediamtx.exe</code> aktif dan gunakan endpoint WHEP untuk <code>${loc.mediamtxPath}</code>.`;
+        updateSourceSummary(type);
       } else if (type === "laptop") {
         input.style.display = "none";
+        facingSelect.style.display = "none";
         if (label) label.textContent = "Tidak perlu alamat";
-        helper.innerHTML = `Sistem memakai kamera bawaan laptop melalui <code>getUserMedia</code>.`;
-        document.getElementById("summarySource").textContent = "Kamera Laptop";
+        helper.innerHTML = `Memakai kamera bawaan laptop melalui <code>getUserMedia</code> (izin kamera browser diperlukan).`;
+        updateSourceSummary(type);
+      } else if (type === "phone_cam") {
+        input.style.display = "none";
+        facingSelect.style.display = "block";
+        if (label) label.textContent = "Kamera HP (Browser)";
+        helper.innerHTML = `Buka halaman ini langsung di browser HP (HTTPS) lalu pilih <strong>Kamera Belakang</strong> atau <strong>Kamera Depan</strong>. Jaga layar HP tetap menyala saat pemantauan.`;
+        updateSourceSummary(type, facingSelect.value);
       } else {
         input.style.display = "block";
-        if (!input.value || input.value.includes("localhost:8889")) input.value = "droidcam";
-        input.placeholder = "Contoh: droidcam atau 10.252.129.250:4747";
-        if (label) label.textContent = "IP Camera / port HP";
-        helper.innerHTML = `Ketik <code>droidcam</code> bila DroidCam Client aktif, atau masukkan IP dan port HP.`;
-        document.getElementById("summarySource").textContent = "IP Camera / Kamera HP";
+        facingSelect.style.display = "none";
+        if (resetDefault || !input.value || input.value.includes("localhost:8889")) {
+          input.value = "192.168.110.216:4747";
+        }
+        input.placeholder = "Contoh: 192.168.110.216:4747 atau droidcam";
+        if (label) label.textContent = "IP Camera / port";
+        helper.innerHTML = `Masukkan <code>IP:Port</code> IP Camera (misal <code>192.168.110.216:4747</code>) di jaringan Wi-Fi yang sama, atau ketik <code>droidcam</code> bila memakai kamera virtual di laptop.`;
+        updateSourceSummary(type);
       }
+    }
+
+    function handleSourceTypeChange() {
+      const view = isDash() ? "dash" : "setup";
+      applySourceUiState(view, { resetDefault: true });
     }
 
     function normalizePhoneStreamUrl(raw) {
@@ -835,6 +957,14 @@
       latestMotionScore = 0;
     }
 
+    function disconnectStream() {
+      cleanupCurrentSources();
+      setStreamState("Terputus", "offline");
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      updateWorkerStatus();
+      appendLog("Stream diputuskan oleh pengguna.");
+    }
+
     async function findPhoneCameraDevice() {
       const temp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -846,6 +976,39 @@
 
       const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
       return cams.find(d => keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
+    }
+
+    async function connectPhoneDirectCamera(facingMode = "environment") {
+      const safeFacing = facingMode === "user" ? "user" : "environment";
+      let stream = null;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: safeFacing },
+            width: { ideal: 640 },
+            height: { ideal: 360 }
+          },
+          audio: false
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      }
+
+      localMediaStream = stream;
+      videoEl.srcObject = stream;
+      await videoEl.play();
+      canvasEl.style.display = "block";
+      mjpegEl.style.display = "none";
+      mjpegMode = false;
+
+      const labelText = safeFacing === "user" ? "Kamera HP depan aktif" : "Kamera HP belakang aktif";
+      setStreamState(labelText, "online");
+      appendLog(`${labelText} pada ${LOCATIONS[currentLocKey].name}.`);
+      startProcessingLoop();
     }
 
     async function connectWhep(url) {
@@ -910,7 +1073,7 @@
 
       if (!value || /^(device|droidcam|hp|phone)$/i.test(value)) {
         const cam = await findPhoneCameraDevice();
-        if (!cam) throw new Error("Kamera HP/virtual camera tidak ditemukan.");
+        if (!cam) throw new Error("Kamera virtual / HP tidak ditemukan.");
 
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { deviceId: { exact: cam.deviceId }, width: { ideal: 640 }, height: { ideal: 360 } },
@@ -924,8 +1087,8 @@
         mjpegEl.style.display = "none";
         mjpegMode = false;
 
-        setStreamState("Kamera HP aktif", "online");
-        appendLog(`Kamera HP terhubung: ${cam.label || "Camera"}.`);
+        setStreamState("Kamera virtual aktif", "online");
+        appendLog(`Kamera virtual terhubung: ${cam.label || "Camera"}.`);
         startProcessingLoop();
         return;
       }
@@ -956,213 +1119,232 @@
             } else {
               canvasEl.style.display = "block";
               mjpegEl.style.display = "none";
-              startProcessingLoop();
             }
             setStreamState("Stream MJPEG aktif", "online");
+            startProcessingLoop();
           }
         };
 
         mjpegEl.onerror = () => {
-          mjpegEl.style.display = "none";
-          canvasEl.style.display = "block";
-          mjpegMode = false;
-          setStreamState("Gagal memuat IP camera", "offline");
-          appendLog(`Gagal memuat ${url}. Periksa IP, port, atau gunakan DroidCam.`);
+          if (!mjpegCorsBlocked && mjpegEl.getAttribute("crossorigin")) {
+            mjpegCorsBlocked = true;
+            mjpegEl.removeAttribute("crossorigin");
+            mjpegEl.src = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
+            return;
+          }
+          setStreamState("Gagal memuat stream IP", "offline");
+          appendLog(`Gagal memuat stream IP: ${url}`);
         };
 
+        mjpegEl.crossOrigin = "anonymous";
         mjpegEl.src = url;
       }
     }
 
     async function connectStream() {
+      const dash = isDash();
+      const type = document.getElementById(dash ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
+      const rawInput = document.getElementById(dash ? "sourceInputDash" : "sourceInput").value.trim();
+      const facingValue = document.getElementById(dash ? "phoneFacingSelectDash" : "phoneFacingSelect").value;
+
       cleanupCurrentSources();
-      const type = document.getElementById("sourceTypeSelectDash").value;
-      const value = document.getElementById("sourceInputDash").value.trim();
+      setStreamState("Menghubungkan...", "connecting");
 
       try {
         if (type === "cctv") {
-          setStreamState("Menghubungkan CCTV...", "connecting");
-          await connectWhep(value);
+          if (!rawInput) throw new Error("URL WHEP MediaMTX belum diisi.");
+          await connectWhep(rawInput);
         } else if (type === "laptop") {
-          setStreamState("Mengakses kamera laptop...", "connecting");
           await connectLaptopCamera();
+        } else if (type === "phone_cam") {
+          await connectPhoneDirectCamera(facingValue);
         } else {
-          await connectPhoneIpStream(value);
+          await connectPhoneIpStream(rawInput);
         }
       } catch (err) {
         setStreamState("Koneksi gagal", "offline");
-        appendLog(`Error koneksi: ${err.name ? err.name + ": " : ""}${err.message || err}`);
+        appendLog(`Error koneksi: ${err.message || err}`);
       }
     }
 
     function computeMotion(landmarks) {
-      if (!landmarks?.length) return 0;
       const loc = LOCATIONS[currentLocKey];
-
-      if (!prevLandmarks || prevLandmarks.length !== landmarks.length) {
-        prevLandmarks = landmarks.map(p => ({ x: p.x, y: p.y }));
+      if (!landmarks || !landmarks.length) {
+        prevLandmarks = null;
         return 0;
       }
 
-      let sum = 0, total = 0;
-      for (let i = 0; i < landmarks.length; i++) {
-        if ((landmarks[i].visibility ?? 1) > 0.45) {
-          const raw = Math.hypot(landmarks[i].x - prevLandmarks[i].x, landmarks[i].y - prevLandmarks[i].y);
-          const clean = raw > loc.jitterDeadzone ? raw - loc.jitterDeadzone : 0;
-          const w = loc.landmarkWeights[i] ?? loc.defaultWeight;
-          sum += clean * w;
-          total += w;
-        }
+      if (!prevLandmarks || prevLandmarks.length !== landmarks.length) {
+        prevLandmarks = landmarks.map(pt => ({ x: pt.x, y: pt.y }));
+        return 0;
       }
 
-      prevLandmarks = landmarks.map(p => ({ x: p.x, y: p.y }));
-      motionHistory.push(total ? sum / total : 0);
+      let weightedSum = 0;
+      let totalWeight = 0;
+
+      for (let i = 0; i < landmarks.length; i++) {
+        const curr = landmarks[i];
+        const prev = prevLandmarks[i];
+        if (!curr || !prev) continue;
+        if (typeof curr.visibility === "number" && curr.visibility < 0.35) continue;
+
+        const dist = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+        const cleanDist = dist < loc.jitterDeadzone ? 0 : dist;
+        const w = loc.landmarkWeights[i] ?? loc.defaultWeight;
+
+        weightedSum += cleanDist * w;
+        totalWeight += w;
+      }
+
+      prevLandmarks = landmarks.map(pt => ({ x: pt.x, y: pt.y }));
+      const rawScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
+
+      motionHistory.push(rawScore);
       if (motionHistory.length > loc.motionWindow) motionHistory.shift();
 
-      return motionHistory.reduce((a, b) => a + b, 0) / motionHistory.length;
+      const avgScore = motionHistory.reduce((a, b) => a + b, 0) / motionHistory.length;
+      return Number(avgScore.toFixed(4));
     }
 
     function updateWorkerStatus() {
-      const chip = document.getElementById("statusChip");
-      const desc = document.getElementById("statusDesc");
       const loc = LOCATIONS[currentLocKey];
       const now = Date.now();
-
-      document.getElementById("metricMotion").textContent = latestMotionScore.toFixed(3);
-      document.getElementById("metricPerson").textContent = personDetected ? "Terdeteksi" : "Tidak";
-      document.getElementById("motionBadge").textContent = `Gerakan: ${latestMotionScore.toFixed(3)}`;
+      const chip = document.getElementById("statusChip");
+      const desc = document.getElementById("statusDesc");
 
       if (!personDetected) {
-        currentWorkerStatus = "MENINGGALKAN AREA KERJA";
-        chip.className = "status-pill alert";
-        chip.textContent = currentWorkerStatus;
-        desc.textContent = "Tidak ada orang terdeteksi di kamera.";
-        return;
-      }
-
-      if (latestMotionScore >= loc.motionThreshold) {
-        lastActiveTime = now;
-        currentWorkerStatus = "BEKERJA AKTIF";
-        chip.className = "status-pill active";
-        chip.textContent = currentWorkerStatus;
-        desc.textContent = `Pekerja aktif bergerak di ${loc.name}.`;
-      } else {
-        const idle = now - lastActiveTime;
-        if (idle >= INACTIVE_LIMIT_MS) {
-          currentWorkerStatus = "DIAM / INAKTIF (>3 MENIT)";
+        if (now - lastActiveTime >= INACTIVE_LIMIT_MS) {
+          currentWorkerStatus = "MENINGGALKAN AREA KERJA";
           chip.className = "status-pill alert";
           chip.textContent = currentWorkerStatus;
-          desc.textContent = "Tidak ada gerakan signifikan selama 3 menit atau lebih.";
+          desc.textContent = "Tidak ada orang terdeteksi lebih dari 3 menit.";
         } else {
-          currentWorkerStatus = "MENUNGGU / GERAKAN RENDAH";
+          currentWorkerStatus = "TIDAK AKTIF BEKERJA";
           chip.className = "status-pill";
           chip.textContent = currentWorkerStatus;
-          desc.textContent = `Orang terdeteksi; durasi diam ${Math.floor(idle / 1000)} detik.`;
+          desc.textContent = "Orang belum terdeteksi; menunggu batas 3 menit.";
+        }
+      } else if (latestMotionScore >= loc.motionThreshold) {
+        lastActiveTime = now;
+        currentWorkerStatus = "AKTIF BEKERJA";
+        chip.className = "status-pill active";
+        chip.textContent = currentWorkerStatus;
+        desc.textContent = `Pekerja terdeteksi aktif di ${loc.name}.`;
+      } else {
+        if (now - lastActiveTime >= INACTIVE_LIMIT_MS) {
+          currentWorkerStatus = "MENINGGALKAN AREA KERJA";
+          chip.className = "status-pill alert";
+          chip.textContent = currentWorkerStatus;
+          desc.textContent = "Pekerja tidak bergerak aktif lebih dari 3 menit.";
+        } else {
+          currentWorkerStatus = "TIDAK AKTIF BEKERJA";
+          chip.className = "status-pill";
+          chip.textContent = currentWorkerStatus;
+          desc.textContent = "Pekerja terdeteksi namun gerakan masih di bawah ambang.";
         }
       }
+
+      document.getElementById("metricMotion").textContent = latestMotionScore.toFixed(3);
+      document.getElementById("motionBadge").textContent = `Gerakan: ${latestMotionScore.toFixed(3)}`;
+      document.getElementById("metricPerson").textContent = personDetected ? "Ya" : "Tidak";
     }
 
     function onPoseResults(results) {
-      if (results.poseLandmarks?.length) {
-        personDetected = true;
-        latestLandmarks = results.poseLandmarks;
-        latestMotionScore = computeMotion(results.poseLandmarks);
-      } else {
-        personDetected = false;
-        latestLandmarks = null;
-        latestMotionScore = 0;
-        motionHistory = [];
-        prevLandmarks = null;
-      }
+      poseBusy = false;
+      const lm = results?.poseLandmarks || null;
+      latestLandmarks = lm;
+      personDetected = Boolean(lm && lm.length > 0);
+      latestMotionScore = personDetected ? computeMotion(lm) : computeMotion(null);
       updateWorkerStatus();
     }
 
-    function drawFrame(source, w, h) {
-      if (canvasEl.width !== w || canvasEl.height !== h) {
-        canvasEl.width = w;
-        canvasEl.height = h;
+    function drawFrameAndPose(sourceEl, width, height) {
+      if (!width || !height) return;
+      if (canvasEl.width !== width || canvasEl.height !== height) {
+        canvasEl.width = width;
+        canvasEl.height = height;
       }
 
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(source, 0, 0, w, h);
+      ctx.drawImage(sourceEl, 0, 0, width, height);
 
-      if (personDetected && latestLandmarks) {
-        if (window.drawConnectors && window.POSE_CONNECTIONS) {
-          window.drawConnectors(ctx, latestLandmarks, window.POSE_CONNECTIONS, { color: "#F5F1E6", lineWidth: 3 });
+      if (latestLandmarks && window.drawConnectors && window.drawLandmarks && window.POSE_CONNECTIONS) {
+        window.drawConnectors(ctx, latestLandmarks, window.POSE_CONNECTIONS, {
+          color: "#4ade80",
+          lineWidth: 2
+        });
+        window.drawLandmarks(ctx, latestLandmarks, {
+          color: "#ffffff",
+          lineWidth: 1,
+          radius: 2.5
+        });
+      }
+
+      const now = performance.now();
+      if (poseReady && poseInstance && !poseBusy && (now - lastPoseSentAt >= POSE_INTERVAL_MS)) {
+        poseBusy = true;
+        lastPoseSentAt = now;
+
+        const scale = Math.min(1, POSE_MAX_WIDTH / width);
+        const workW = Math.max(1, Math.round(width * scale));
+        const workH = Math.max(1, Math.round(height * scale));
+        if (poseWorkCanvas.width !== workW || poseWorkCanvas.height !== workH) {
+          poseWorkCanvas.width = workW;
+          poseWorkCanvas.height = workH;
         }
-        if (window.drawLandmarks) {
-          window.drawLandmarks(ctx, latestLandmarks, { color: "#f2b84b", radius: 4 });
-        }
+        poseWorkCtx.drawImage(sourceEl, 0, 0, workW, workH);
+
+        poseInstance.send({ image: poseWorkCanvas }).catch(() => {
+          poseBusy = false;
+        });
       }
-    }
-
-    function sendToPose(source, w, h, now) {
-      if (!poseReady || !poseInstance || poseBusy) return;
-      if (now - lastPoseSentAt < POSE_INTERVAL_MS) return;
-
-      lastPoseSentAt = now;
-      poseBusy = true;
-
-      const scale = Math.min(1, POSE_MAX_WIDTH / w);
-      const workW = Math.max(160, Math.round(w * scale));
-      const workH = Math.max(120, Math.round(h * scale));
-
-      if (poseWorkCanvas.width !== workW || poseWorkCanvas.height !== workH) {
-        poseWorkCanvas.width = workW;
-        poseWorkCanvas.height = workH;
-      }
-
-      poseWorkCtx.drawImage(source, 0, 0, workW, workH);
-
-      poseInstance
-        .send({ image: poseWorkCanvas })
-        .catch(err => appendLog(`Peringatan Pose: ${err.message || err}`))
-        .finally(() => { poseBusy = false; });
-    }
-
-    function processFrame(now = performance.now()) {
-      if (!mjpegMode && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
-        drawFrame(videoEl, videoEl.videoWidth, videoEl.videoHeight);
-        sendToPose(videoEl, videoEl.videoWidth, videoEl.videoHeight, now);
-      } else if (mjpegMode && !mjpegCorsBlocked && mjpegEl.complete && mjpegEl.naturalWidth > 0) {
-        try {
-          drawFrame(mjpegEl, mjpegEl.naturalWidth, mjpegEl.naturalHeight);
-          sendToPose(mjpegEl, mjpegEl.naturalWidth, mjpegEl.naturalHeight, now);
-        } catch {
-          mjpegCorsBlocked = true;
-          canvasEl.style.display = "none";
-          mjpegEl.style.display = "block";
-          appendLog("Stream IP HP terblokir CORS; gunakan DroidCam agar pose dapat dianalisis.");
-        }
-      }
-      renderLoopId = requestAnimationFrame(processFrame);
     }
 
     function startProcessingLoop() {
       if (renderLoopId) cancelAnimationFrame(renderLoopId);
-      renderLoopId = requestAnimationFrame(processFrame);
+
+      const tick = () => {
+        if (mjpegMode) {
+          if (!mjpegCorsBlocked && mjpegEl.complete && mjpegEl.naturalWidth > 0) {
+            drawFrameAndPose(mjpegEl, mjpegEl.naturalWidth, mjpegEl.naturalHeight);
+          }
+        } else if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+          drawFrameAndPose(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+        }
+        renderLoopId = requestAnimationFrame(tick);
+      };
+
+      renderLoopId = requestAnimationFrame(tick);
     }
 
     async function sendLogToSheets() {
       const loc = LOCATIONS[currentLocKey];
       const url = GAS_WEB_APP_URLS[currentLocKey];
+      lastLogSentAt = Date.now();
+      updateSyncCountdownUi();
+
+      if (!url || url.includes("PASTE_")) {
+        appendLog(`URL Google Apps Script untuk ${loc.sheetName} belum diatur.`);
+        return;
+      }
 
       const payload = {
         timestamp: new Date().toISOString(),
         location: loc.name,
         sheet: loc.sheetName,
         status: currentWorkerStatus,
-        motionScore: Number(latestMotionScore.toFixed(4)),
-        note: document.getElementById("statusDesc")?.textContent?.trim() || ""
+        motionScore: latestMotionScore,
+        note: `Person=${personDetected ? "Yes" : "No"}, Threshold=${loc.motionThreshold}`
       };
 
       try {
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        lastLogTimeLabel = nowTimeStr();
+        updateSyncCountdownUi();
         appendLog(`Terkirim ke ${loc.sheetName}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
       } catch (err) {
         appendLog(`Gagal kirim ke ${loc.sheetName}: ${err.message || err}`);
@@ -1172,6 +1354,9 @@
     initMediaPipePose();
     selectLocation("loc1");
     updateWorkerStatus();
+    updateSyncCountdownUi();
+    setInterval(updateWorkerStatus, 1000);
+    setInterval(updateSyncCountdownUi, 1000);
     setInterval(sendLogToSheets, LOG_INTERVAL_MS);
   </script>
 </body>
