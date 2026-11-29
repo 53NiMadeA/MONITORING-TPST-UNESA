@@ -135,7 +135,7 @@
     }
 
     .landing-sub {
-      max-width: 580px;
+      max-width: 600px;
       margin: 0 auto 28px;
       font-size: 14.5px;
       color: rgba(245, 241, 230, 0.88);
@@ -324,7 +324,7 @@
     }
 
     .option-title { font-size: 14.5px; font-weight: 500; }
-    .option-sub { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+    .option-sub { font-size: 13px; opacity: 0.78; margin-top: 2px; }
 
     /* FORM */
     .form-grid {
@@ -641,12 +641,12 @@
         </div>
 
         <div>
-          <div class="landing-pill">Kolaborasi UNESA × PENS • Sistem Pemantauan Aktivitas</div>
+          <div class="landing-pill">USSC Pilar Smart Ecology • UNESA × PENS</div>
         </div>
 
         <h1 class="landing-title">CCTV Monitoring Pekerja TPST Universitas Negeri Surabaya</h1>
         <p class="landing-sub">
-          Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets.
+          Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets selaras SOP TPS 3R / TPST USSC UNESA.
         </p>
         <button class="btn btn-primary landing-cta" onclick="goToLogin('pageSetup')">Login</button>
       </div>
@@ -694,7 +694,7 @@
         </form>
 
         <div class="login-footer-actions">
-          <span class="landing-note">Akses terbatas operator</span>
+          <span class="landing-note">Akses terbatas operator TPST USSC</span>
         </div>
       </div>
     </div>
@@ -720,7 +720,7 @@
           </div>
           <div>
             <h1>CCTV Monitoring Pekerja TPST UNESA</h1>
-            <p>Kolaborasi UNESA × PENS</p>
+            <p>USSC Pilar Smart Ecology • Kolaborasi UNESA × PENS</p>
           </div>
         </div>
         <div class="topbar-right">
@@ -733,17 +733,17 @@
         <div class="card-head">
           <div class="eyebrow">Langkah 1</div>
           <div class="card-title">Pilih titik lokasi pemantauan</div>
-          <div class="card-desc">Pilih area kerja yang akan dipantau.</div>
+          <div class="card-desc">Pilih zona kerja sesuai SOP TPS 3R / TPST USSC UNESA.</div>
         </div>
 
         <div class="location-grid">
           <button class="option selected" id="optLoc1" onclick="selectLocation('loc1')">
-            <div class="option-title">Lokasi 1</div>
-            <div class="option-sub">Pengolahan Limbah Makanan</div>
+            <div class="option-title">Lokasi 1 • SOP Mesin Pengolah Sampah</div>
+            <div class="option-sub">Mesin Pengolah Sampah Makanan</div>
           </button>
           <button class="option" id="optLoc2" onclick="selectLocation('loc2')">
-            <div class="option-title">Lokasi 2</div>
-            <div class="option-sub">Pemilahan Sampah Plastik</div>
+            <div class="option-title">Lokasi 2 • SOP Penerimaan &amp; Pemilahan TPS 3R</div>
+            <div class="option-sub">Pemilah Sampah Plastik Manual</div>
           </button>
         </div>
       </div>
@@ -790,7 +790,7 @@
         <div class="summary">
           <div class="summary-item">
             <span>Lokasi aktif</span>
-            <strong id="summaryLocation">Pengolahan Limbah Makanan</strong>
+            <strong id="summaryLocation">Mesin Pengolah Sampah Makanan</strong>
           </div>
           <div class="summary-item">
             <span>Sumber kamera</span>
@@ -798,7 +798,7 @@
           </div>
           <div class="summary-item">
             <span>Target Google Sheets</span>
-            <strong id="summarySheet">Sheet Limbah Makanan</strong>
+            <strong id="summarySheet">Sheet Mesin Sampah Makanan</strong>
           </div>
         </div>
 
@@ -807,7 +807,7 @@
         </div>
       </div>
 
-      <footer>Proyek Monitoring TPST UNESA • Kolaborasi UNESA × PENS 2026</footer>
+      <footer>Proyek Monitoring TPST UNESA • USSC Pilar Smart Ecology • UNESA × PENS 2026</footer>
     </div>
   </section>
 
@@ -817,8 +817,8 @@
       <div class="dash-top">
         <div>
           <div class="eyebrow">Dashboard pemantauan</div>
-          <h2 id="dashboardTitle">Pengolahan Limbah Makanan</h2>
-          <p>Pantau aktivitas pekerja, nilai gerakan, dan status kerja secara real-time.</p>
+          <h2 id="dashboardTitle">Mesin Pengolah Sampah Makanan</h2>
+          <p id="dashboardSopNote">Acuan SOP: Pre-start check mesin, bebas benda asing keras, K3/APD lengkap &amp; logbook harian.</p>
         </div>
         <div class="topbar-right">
           <div class="connection">
@@ -832,7 +832,7 @@
       <div class="card">
         <div class="monitor">
           <div class="video-box">
-            <div class="overlay area" id="areaBadge">Area: Pengolahan Limbah Makanan</div>
+            <div class="overlay area" id="areaBadge">Area: Mesin Pengolah Sampah Makanan</div>
             <canvas id="outputCanvas" width="640" height="360"></canvas>
             <video id="sourceVideo" playsinline muted autoplay crossorigin="anonymous"></video>
             <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP Camera" />
@@ -862,7 +862,7 @@
                   <div class="eyebrow">Sinkronisasi tiap 1 menit</div>
                   <div class="card-title" style="font-size:16px;">Log Google Sheets</div>
                 </div>
-                <span class="sheet-pill" id="sheetTargetPill">Sheet Limbah Makanan</span>
+                <span class="sheet-pill" id="sheetTargetPill">Sheet Mesin Sampah Makanan</span>
               </div>
 
               <div class="sync-meta">
@@ -921,7 +921,7 @@
         </div>
       </div>
 
-      <footer>Proyek Monitoring TPST UNESA • Kolaborasi UNESA × PENS 2026</footer>
+      <footer>Proyek Monitoring TPST UNESA • USSC Pilar Smart Ecology • UNESA × PENS 2026</footer>
     </div>
   </section>
 
@@ -947,8 +947,10 @@
 
     const LOCATIONS = {
       loc1: {
-        name: "Pengolahan Limbah Makanan",
-        sheetName: "Sheet Limbah Makanan",
+        name: "Mesin Pengolah Sampah Makanan",
+        sheetName: "Sheet Mesin Sampah Makanan",
+        sopDesc: "Acuan SOP Pengoperasian Mesin Pengolah Sampah: Pre-start check mesin, bahan bebas benda asing keras, K3/APD lengkap & logbook harian.",
+        sopLogNote: "SOP Pengoperasian Mesin Pengolah Sampah (Pre-start check, bebas benda asing, K3/APD)",
         mediamtxPath: "cctv-limbah",
         motionThreshold: 0.0085,
         jitterDeadzone: 0.0028,
@@ -957,8 +959,10 @@
         landmarkWeights: { 11:1.5,12:1.5,13:2,14:2,15:2.2,16:2.2,23:1.1,24:1.1 }
       },
       loc2: {
-        name: "Pemilahan Sampah Plastik",
-        sheetName: "Sheet Sampah Plastik",
+        name: "Pemilah Sampah Plastik Manual",
+        sheetName: "Sheet Pemilahan Plastik Manual",
+        sopDesc: "Acuan SOP Penerimaan & Pemilahan TPS 3R: Pemilahan manual fraksi layak jual/daur ulang & residu, penimbangan serta logbook.",
+        sopLogNote: "SOP Penerimaan & Pemilahan TPS 3R (Pemilahan manual, timbang & logbook)",
         mediamtxPath: "cctv-plastik",
         motionThreshold: 0.0055,
         jitterDeadzone: 0.002,
@@ -1034,6 +1038,7 @@
         syncSourceControls("dash", "setup");
         const loc = LOCATIONS[currentLocKey];
         document.getElementById("dashboardTitle").textContent = loc.name;
+        document.getElementById("dashboardSopNote").textContent = loc.sopDesc;
         document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
         document.getElementById("sheetTargetPill").textContent = loc.sheetName;
         showPage("pageDashboard");
@@ -1686,7 +1691,7 @@
         sheet: loc.sheetName,
         status: currentWorkerStatus,
         motionScore: latestMotionScore,
-        note: `Person=${personDetected ? "Yes" : "No"}, Threshold=${loc.motionThreshold}`
+        note: `${loc.sopLogNote} | Person=${personDetected ? "Yes" : "No"} | Threshold=${loc.motionThreshold}`
       };
 
       try {
