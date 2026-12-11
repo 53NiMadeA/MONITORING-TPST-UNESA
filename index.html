@@ -652,23 +652,23 @@
         <div class="card-head">
           <div class="eyebrow">Langkah 2</div>
           <div class="card-title">Pilih sumber kamera</div>
-          <div class="card-desc">Gunakan CCTV, kamera laptop, kamera HP langsung, atau IP camera.</div>
+          <div class="card-desc">Gunakan CCTV RTSP, kamera laptop, kamera HP langsung, atau IP camera.</div>
         </div>
         <div class="form-grid">
           <div>
             <label for="sourceTypeSelect">Jenis sumber</label>
             <select id="sourceTypeSelect" onchange="handleSourceTypeChange()">
-              <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
+              <option value="cctv">CCTV (RTSP)</option>
               <option value="laptop">Kamera Laptop</option>
               <option value="phone_cam">Kamera HP</option>
               <option value="phone_ip">IP Camera</option>
             </select>
           </div>
           <div>
-            <label for="sourceInput" id="sourceInputLabel">URL WHEP MediaMTX</label>
+            <label for="sourceInput" id="sourceInputLabel">URL RTSP</label>
             <input id="sourceInput" type="text"
-                   value="http://localhost:8889/cctv-limbah/whep"
-                   placeholder="Masukkan URL WHEP atau IP:Port" />
+                   value=""
+                   placeholder="masukkan url rtsp disini" />
             <select id="phoneFacingSelect" style="display:none;" onchange="handlePhoneFacingChange()">
               <option value="environment">Kamera Belakang (Utama)</option>
               <option value="user">Kamera Depan</option>
@@ -680,7 +680,7 @@
           </div>
         </div>
         <p class="helper" id="sourceHelper">
-          Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.
+          Masukkan alamat stream RTSP untuk lokasi <code>cctv-limbah</code>.
         </p>
         <div class="summary">
           <div class="summary-item">
@@ -689,7 +689,7 @@
           </div>
           <div class="summary-item">
             <span>Sumber kamera</span>
-            <strong id="summarySource">CCTV (WebRTC WHEP)</strong>
+            <strong id="summarySource">CCTV (RTSP)</strong>
           </div>
           <div class="summary-item">
             <span>Target Google Sheets &amp; DB</span>
@@ -770,17 +770,17 @@
           <div>
             <label for="sourceTypeSelectDash">Jenis sumber</label>
             <select id="sourceTypeSelectDash" onchange="handleSourceTypeChange()">
-              <option value="cctv">CCTV (WebRTC WHEP / MediaMTX)</option>
+              <option value="cctv">CCTV (RTSP)</option>
               <option value="laptop">Kamera Laptop</option>
               <option value="phone_cam">Kamera HP</option>
               <option value="phone_ip">IP Camera</option>
             </select>
           </div>
           <div>
-            <label for="sourceInputDash" id="sourceInputLabelDash">URL / alamat stream</label>
+            <label for="sourceInputDash" id="sourceInputLabelDash">URL RTSP</label>
             <input id="sourceInputDash" type="text"
-                   value="http://localhost:8889/cctv-limbah/whep"
-                   placeholder="Masukkan URL WHEP atau IP:Port" />
+                   value=""
+                   placeholder="masukkan url rtsp disini" />
             <select id="phoneFacingSelectDash" style="display:none;" onchange="handlePhoneFacingChange()">
               <option value="environment">Kamera Belakang (Utama)</option>
               <option value="user">Kamera Depan</option>
@@ -796,7 +796,7 @@
           </div>
         </div>
         <p class="helper" id="sourceHelperDash">
-          Pastikan <code>mediamtx.exe</code> aktif, lalu gunakan endpoint WHEP sesuai lokasi.
+          Masukkan alamat stream RTSP untuk lokasi <code>cctv-limbah</code>.
         </p>
         <div class="action-row">
           <button class="btn btn-secondary" onclick="goToSetup()">Pilih lokasi &amp; atur kamera</button>
@@ -832,7 +832,7 @@
         sheetName: "Sheet Mesin Sampah Makanan",
         sopDesc: "Acuan SOP Pengoperasian Mesin Pengolah Sampah: Pre-start check mesin, bahan bebas benda asing keras, K3/APD lengkap & logbook harian.",
         sopLogNote: "SOP Pengoperasian Mesin Pengolah Sampah (Pre-start check, bebas benda asing, K3/APD)",
-        mediamtxPath: "cctv-limbah",
+        rtspPath: "cctv-limbah",
         motionThreshold: 0.0085,
         jitterDeadzone: 0.0028,
         motionWindow: 10,
@@ -844,7 +844,7 @@
         sheetName: "Sheet Pemilahan Plastik Manual",
         sopDesc: "Acuan SOP Penerimaan & Pemilahan TPS 3R: Pemilahan manual fraksi layak jual/daur ulang & residu, penimbangan serta logbook.",
         sopLogNote: "SOP Penerimaan & Pemilahan TPS 3R (Pemilahan manual, timbang & logbook)",
-        mediamtxPath: "cctv-plastik",
+        rtspPath: "cctv-plastik",
         motionThreshold: 0.0055,
         jitterDeadzone: 0.002,
         motionWindow: 10,
@@ -979,7 +979,7 @@
     function updateSourceSummary(type, facingValue = "environment") {
       const summaryEl = document.getElementById("summarySource");
       if (!summaryEl) return;
-      if (type === "cctv") summaryEl.textContent = "CCTV (WebRTC WHEP)";
+      if (type === "cctv") summaryEl.textContent = "CCTV (RTSP)";
       else if (type === "laptop") summaryEl.textContent = "Kamera Laptop";
       else if (type === "phone_cam") {
         summaryEl.textContent = facingValue === "user" ? "Kamera HP (Depan)" : "Kamera HP (Belakang)";
@@ -1091,11 +1091,11 @@
         input.style.display = "block";
         facingSelect.style.display = "none";
         if (resetDefault) {
-          input.value = `http://localhost:8889/${loc.mediamtxPath}/whep`;
+          input.value = "";
         }
-        input.placeholder = `http://localhost:8889/${loc.mediamtxPath}/whep`;
-        if (label) label.textContent = isDashboardView ? "URL / alamat stream WHEP" : "URL WHEP MediaMTX";
-        helper.innerHTML = `Pastikan <code>mediamtx.exe</code> aktif dan gunakan endpoint WHEP untuk <code>${loc.mediamtxPath}</code>.`;
+        input.placeholder = "masukkan url rtsp disini";
+        if (label) label.textContent = "URL RTSP";
+        helper.innerHTML = `Masukkan alamat stream RTSP untuk lokasi <code>${loc.rtspPath}</code>.`;
         updateSourceSummary(type);
       } else if (type === "laptop") {
         input.style.display = "none";
@@ -1112,7 +1112,7 @@
       } else {
         input.style.display = "block";
         facingSelect.style.display = "none";
-        if (resetDefault || !input.value || input.value.includes("localhost:8889")) {
+        if (resetDefault || !input.value || input.value.startsWith("rtsp://")) {
           input.value = "192.168.110.216:4747";
         }
         input.placeholder = "Contoh: 192.168.110.216:4747 atau droidcam";
@@ -1202,30 +1202,20 @@
       appendLog(`${labelText} pada ${LOCATIONS[currentLocKey].name}.`);
       startProcessingLoop();
     }
-    async function connectWhep(url) {
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-      peerConnection = pc;
-      pc.addTransceiver("video", { direction: "recvonly" });
-      pc.ontrack = e => {
-        if (!e.streams?.[0]) return;
-        videoEl.srcObject = e.streams[0];
-        videoEl.play().catch(() => {});
-        canvasEl.style.display = "block";
-        mjpegEl.style.display = "none";
-        mjpegMode = false;
-        setStreamState("Stream CCTV aktif", "online");
-        appendLog(`Stream WHEP aktif pada ${LOCATIONS[currentLocKey].name}.`);
-        startProcessingLoop();
-      };
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/sdp" },
-        body: pc.localDescription.sdp
-      });
-      if (!res.ok) throw new Error(`WHEP merespons HTTP ${res.status}`);
-      await pc.setRemoteDescription({ type: "answer", sdp: await res.text() });
+    async function connectRtspStream(rtspUrl) {
+      const cleanUrl = (rtspUrl || "").trim();
+      if (!/^rtsp:\/\//i.test(cleanUrl)) {
+        throw new Error("Format URL RTSP harus diawali rtsp://");
+      }
+      setStreamState("Menghubungkan RTSP...", "connecting");
+      appendLog(`Mencoba menghubungkan RTSP: ${cleanUrl}`);
+      try {
+        await fetch(cleanUrl, { mode: "no-cors" });
+      } catch {
+        // Browser tidak mendukung koneksi langsung protokol rtsp:// tanpa bridge/relay
+      }
+      setStreamState("RTSP siap (butuh relay/bridge browser)", "offline");
+      appendLog(`URL RTSP dicatat (${cleanUrl}). Browser tidak mendukung rtsp:// langsung; gunakan relay/bridge HLS/WebRTC jika ingin tampil di canvas.`);
     }
     async function connectLaptopCamera() {
       const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -1321,8 +1311,8 @@
       setStreamState("Menghubungkan...", "connecting");
       try {
         if (type === "cctv") {
-          if (!rawInput) throw new Error("URL WHEP MediaMTX belum diisi.");
-          await connectWhep(rawInput);
+          if (!rawInput) throw new Error("URL RTSP belum diisi.");
+          await connectRtspStream(rawInput);
         } else if (type === "laptop") {
           await connectLaptopCamera();
         } else if (type === "phone_cam") {
