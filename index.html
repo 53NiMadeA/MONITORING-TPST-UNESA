@@ -1551,8 +1551,9 @@
       updateSyncCountdownUi();
 
       const nowObj = new Date();
-      const recordedAtUtc = nowObj.toISOString();
-      // Format waktu lokal WIB (Asia/Jakarta, UTC+7), contoh: 2026-12-13 22:46:03 WIB
+      // Format waktu lokal WIB (Asia/Jakarta, UTC+7):
+      // - recordedAtWib untuk Supabase Pribadi (kolom text): "2026-12-13 23:03:15 WIB"
+      // - recordedAtIsoWib untuk NesaMate (kolom timestamptz): "2026-12-13T23:03:15+07:00"
       const wibParts = new Intl.DateTimeFormat("sv-SE", {
         timeZone: "Asia/Jakarta",
         year: "numeric",
@@ -1564,6 +1565,7 @@
         hour12: false
       }).format(nowObj);
       const recordedAtWib = `${wibParts} WIB`;
+      const recordedAtIsoWib = `${wibParts.replace(" ", "T")}+07:00`;
       const noteDetail = `${loc.sopLogNote} | Person=${personDetected ? "Yes" : "No"} | Threshold=${loc.motionThreshold}`;
 
       const sheetsPayload = {
@@ -1575,9 +1577,8 @@
         note: noteDetail
       };
 
-      // Payload teks saja (tanpa gambar/base64/video) sesuai kolom public.tpst_activity_logs
-      // recorded_at diisi waktu lokal WIB agar jam di Supabase pribadi langsung 22:46, bukan 15:46 UTC
-      const dbRecord = {
+      // Payload untuk Supabase Pribadi (kolom recorded_at bertipe text: "2026-12-13 23:03:15 WIB")
+      const ownDbRecord = {
         recorded_at: recordedAtWib,
         location: loc.name,
         sheet_target: loc.sheetName,
@@ -1586,6 +1587,12 @@
         person_detected: Boolean(personDetected),
         threshold: Number(loc.motionThreshold),
         note: noteDetail
+      };
+
+      // Payload untuk NesaMate (recorded_at memakai ISO offset +07:00 agar valid untuk timestamptz dengan jam WIB)
+      const nesaMateRecord = {
+        ...ownDbRecord,
+        recorded_at: recordedAtIsoWib
       };
 
       const tasks = [];
@@ -1607,13 +1614,13 @@
 
       // Target B: Supabase NesaMate via /api/log
       tasks.push(
-        sendLogToNesaMateApi(dbRecord)
+        sendLogToNesaMateApi(nesaMateRecord)
           .catch(err => ({ target: "Supabase NesaMate", ok: false, err: err.message || err }))
       );
 
       // Target C: Supabase Pribadi (kmxqrwbmtejxvsdlsora)
       tasks.push(
-        sendLogToOwnSupabase(dbRecord)
+        sendLogToOwnSupabase(ownDbRecord)
           .catch(err => ({ target: "Supabase Pribadi", ok: false, err: err.message || err }))
       );
 
