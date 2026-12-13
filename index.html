@@ -554,7 +554,7 @@
         </div>
         <h1 class="landing-title">CCTV Monitoring Pekerja TPST Universitas Negeri Surabaya</h1>
         <p class="landing-sub">
-          Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets &amp; Supabase (NesaMate + DB Pribadi) selaras SOP TPS 3R / TPST USSC UNESA.
+          Pemantauan aktivitas kerja secara real-time berbasis pose tracking dan pencatatan otomatis ke Google Sheets &amp; Supabase selaras SOP TPS 3R / TPST USSC UNESA.
         </p>
         <button class="btn btn-primary landing-cta" onclick="goToLogin('pageSetup')">Login</button>
       </div>
@@ -631,7 +631,6 @@
           <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
         </div>
       </div>
-
       <div class="card">
         <div class="card-head">
           <div class="eyebrow">Langkah 1</div>
@@ -649,7 +648,6 @@
           </button>
         </div>
       </div>
-
       <div class="card">
         <div class="card-head">
           <div class="eyebrow">Langkah 2</div>
@@ -695,7 +693,7 @@
           </div>
           <div class="summary-item">
             <span>Target Google Sheets &amp; DB</span>
-            <strong id="summarySheet">Sheet Mesin Sampah Makanan + NesaMate &amp; Supabase Pribadi</strong>
+            <strong id="summarySheet">Sheet Mesin Sampah Makanan + Backend/Supabase</strong>
           </div>
         </div>
         <div class="action-row">
@@ -723,7 +721,6 @@
           <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
         </div>
       </div>
-
       <div class="card">
         <div class="monitor">
           <div class="video-box">
@@ -751,7 +748,7 @@
               <div class="log-head">
                 <div>
                   <div class="eyebrow">Sinkronisasi tiap 1 menit</div>
-                  <div class="card-title" style="font-size:16px;">Log Sheets, NesaMate &amp; DB Pribadi</div>
+                  <div class="card-title" style="font-size:16px;">Log Sheets, Backend &amp; DB</div>
                 </div>
                 <span class="sheet-pill" id="sheetTargetPill">Sheet Mesin Sampah Makanan</span>
               </div>
@@ -764,7 +761,6 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <div class="card-head">
           <div class="eyebrow">Pengaturan</div>
@@ -823,19 +819,23 @@
       loc2: "https://script.google.com/macros/s/AKfycbyGsrfsUzCVtPMwPGEkOMb2ObBx281ZBlKw9VBh3vfsUihEKcW_ajx2uF9-Llp8yDR_/exec"
     };
 
-    // Endpoint Serverless Vercel untuk Supabase NesaMate
-    const LOG_API_ENDPOINT = "/api/log";
+    // Konfigurasi Backend Python (Flask)
+    // Otomatis memakai origin saat dibuka lewat Flask (mis. http://192.168.1.10:5000/app),
+    // atau mengarah ke server Flask lokal saat dibuka dari Vercel/GitHub/file.
+    const DEFAULT_PYTHON_BACKEND_URL = "http://127.0.0.1:5000";
+    const PYTHON_BACKEND_URL = (
+      window.location.port === "5000" && window.location.protocol.startsWith("http")
+    ) ? window.location.origin : DEFAULT_PYTHON_BACKEND_URL;
 
-    // Konfigurasi Supabase Pribadi (kirim paralel selain ke /api/log NesaMate)
-    const OWN_SUPABASE_URL = "https://kmxqrwbmtejxvsdlsora.supabase.co";
-    const OWN_SUPABASE_KEY = "sb_publishable_LberFnQMGrd3zbj5m480HQ__viYsy0-";
-    const OWN_SUPABASE_TABLE = "tpst_activity_logs";
+    // Konfigurasi Supabase (Fallback langsung jika backend Python sedang tidak aktif)
+    const SUPABASE_URL = "https://kmxqrwbmtejxvsdlsora.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_LberFnQMGrd3zbj5m480HQ__viYsy0-";
+    const SUPABASE_TPST_TABLE = "tpst_activity_logs";
 
     const INACTIVE_LIMIT_MS = 3 * 60 * 1000;
     const LOG_INTERVAL_MS = 60 * 1000;
     const POSE_INTERVAL_MS = 100;
     const POSE_MAX_WIDTH = 480;
-
     const LOCATIONS = {
       loc1: {
         name: "Mesin Pengolah Sampah Makanan",
@@ -847,7 +847,7 @@
         jitterDeadzone: 0.0028,
         motionWindow: 10,
         defaultWeight: 0.35,
-        landmarkWeights: { 11: 1.5, 12: 1.5, 13: 2, 14: 2, 15: 2.2, 16: 2.2, 23: 1.1, 24: 1.1 }
+        landmarkWeights: { 11:1.5,12:1.5,13:2,14:2,15:2.2,16:2.2,23:1.1,24:1.1 }
       },
       loc2: {
         name: "Pemilah Sampah Plastik Manual",
@@ -859,10 +859,9 @@
         jitterDeadzone: 0.002,
         motionWindow: 10,
         defaultWeight: 0.25,
-        landmarkWeights: { 11: 1.1, 12: 1.1, 13: 2.2, 14: 2.2, 15: 2.8, 16: 2.8, 23: 0.5, 24: 0.5 }
+        landmarkWeights: { 11:1.1,12:1.1,13:2.2,14:2.2,15:2.8,16:2.8,23:0.5,24:0.5 }
       }
     };
-
     let currentLocKey = "loc1";
     let pendingTargetPage = "pageSetup";
     let peerConnection = null;
@@ -883,14 +882,12 @@
     let poseReady = false;
     let poseBusy = false;
     let lastPoseSentAt = 0;
-
     const videoEl = document.getElementById("sourceVideo");
     const mjpegEl = document.getElementById("mjpegFallback");
     const canvasEl = document.getElementById("outputCanvas");
     const ctx = canvasEl.getContext("2d");
     const poseWorkCanvas = document.createElement("canvas");
     const poseWorkCtx = poseWorkCanvas.getContext("2d");
-
     const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
     const isAuthenticated = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
 
@@ -899,14 +896,12 @@
       const fb = img.parentNode && img.parentNode.querySelector(".logo-text");
       if (fb) fb.remove();
     }
-
     function handleLogoError(img, fallbackText) {
       img.style.display = "none";
       if (img.parentNode && !img.parentNode.querySelector(".logo-text")) {
         img.parentNode.insertAdjacentHTML("beforeend", `<span class="logo-text">${fallbackText}</span>`);
       }
     }
-
     function applyBrandLogos() {
       document.querySelectorAll("img[data-brand-logo]").forEach(img => {
         const key = img.getAttribute("data-brand-logo");
@@ -915,14 +910,12 @@
         }
       });
     }
-
     function showPage(pageId) {
       ["pageLanding", "pageLogin", "pageSetup", "pageDashboard"].forEach(id => {
         document.getElementById(id).classList.toggle("active", id === pageId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
     function openProtectedTarget(targetPage) {
       if (targetPage === "pageDashboard") {
         syncSourceControls("dash", "setup");
@@ -938,7 +931,6 @@
         showPage("pageSetup");
       }
     }
-
     function goToLogin(targetPage = "pageSetup") {
       pendingTargetPage = targetPage;
       document.getElementById("loginError").classList.remove("show");
@@ -947,7 +939,6 @@
       showPage("pageLogin");
       setTimeout(() => document.getElementById("loginUsername").focus(), 50);
     }
-
     function handleLoginSubmit(event) {
       event.preventDefault();
       const user = document.getElementById("loginUsername").value.trim();
@@ -961,7 +952,6 @@
         errEl.classList.add("show");
       }
     }
-
     function logoutUser() {
       cleanupCurrentSources();
       sessionStorage.removeItem(AUTH_SESSION_KEY);
@@ -970,7 +960,6 @@
       updateWorkerStatus();
       showPage("pageLanding");
     }
-
     function goToSetup() {
       if (!isAuthenticated()) {
         goToLogin("pageSetup");
@@ -978,7 +967,6 @@
       }
       openProtectedTarget("pageSetup");
     }
-
     function goToDashboard() {
       if (!isAuthenticated()) {
         goToLogin("pageSetup");
@@ -986,7 +974,6 @@
       }
       openProtectedTarget("pageDashboard");
     }
-
     function syncSourceControls(targetView, sourceView) {
       const targetType = document.getElementById(targetView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
       const sourceType = document.getElementById(sourceView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
@@ -999,7 +986,6 @@
       targetFacing.value = sourceFacing.value;
       applySourceUiState(targetView, { resetDefault: false });
     }
-
     function updateSourceSummary(type, facingValue = "environment") {
       const summaryEl = document.getElementById("summarySource");
       if (!summaryEl) return;
@@ -1009,7 +995,6 @@
         summaryEl.textContent = facingValue === "user" ? "Kamera HP (Depan)" : "Kamera HP (Belakang)";
       } else summaryEl.textContent = "IP Camera";
     }
-
     function handlePhoneFacingChange() {
       const dash = isDash();
       const facing = document.getElementById(dash ? "phoneFacingSelectDash" : "phoneFacingSelect").value;
@@ -1017,11 +1002,9 @@
       otherFacing.value = facing;
       updateSourceSummary("phone_cam", facing);
     }
-
     function nowTimeStr() {
       return new Date().toLocaleTimeString("id-ID", { hour12: false });
     }
-
     function appendLog(message) {
       const el = document.getElementById("logConsole");
       const line = document.createElement("div");
@@ -1029,18 +1012,15 @@
       line.textContent = `[${nowTimeStr()}] ${message}`;
       el.prepend(line);
     }
-
     function setStreamState(text, state = "offline") {
       document.getElementById("streamStateLabel").textContent = text;
       document.getElementById("statusDot").className = `dot ${state}`;
     }
-
     function setMpLabel(text, color = "#6f6b61") {
       const el = document.getElementById("mpEngineLabel");
       el.textContent = text;
       el.style.color = color;
     }
-
     function updateSyncCountdownUi() {
       const remainingMs = Math.max(0, LOG_INTERVAL_MS - (Date.now() - lastLogSentAt));
       const totalSec = Math.ceil(remainingMs / 1000);
@@ -1051,7 +1031,6 @@
       if (nextEl) nextEl.textContent = `${mins}:${secs}`;
       if (lastEl) lastEl.textContent = lastLogTimeLabel;
     }
-
     function loadScriptWithFallback(urls) {
       return new Promise((resolve, reject) => {
         let i = 0;
@@ -1067,7 +1046,6 @@
         next();
       });
     }
-
     async function initMediaPipePose() {
       try {
         setMpLabel("MediaPipe Pose: Memuat...", "#9a6a12");
@@ -1099,7 +1077,6 @@
         appendLog(`Gagal memuat MediaPipe Pose: ${err.message || err}`);
       }
     }
-
     function selectLocation(locKey) {
       currentLocKey = locKey;
       const loc = LOCATIONS[locKey];
@@ -1109,10 +1086,9 @@
       document.getElementById("optLoc1").classList.toggle("selected", locKey === "loc1");
       document.getElementById("optLoc2").classList.toggle("selected", locKey === "loc2");
       document.getElementById("summaryLocation").textContent = loc.name;
-      document.getElementById("summarySheet").textContent = `${loc.sheetName} + NesaMate & Supabase Pribadi`;
+      document.getElementById("summarySheet").textContent = `${loc.sheetName} + Backend/Supabase`;
       applySourceUiState(isDash() ? "dash" : "setup", { resetDefault: true });
     }
-
     function applySourceUiState(view = "setup", { resetDefault = true } = {}) {
       const isDashboardView = view === "dash";
       const type = document.getElementById(isDashboardView ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
@@ -1121,11 +1097,12 @@
       const helper = document.getElementById(isDashboardView ? "sourceHelperDash" : "sourceHelper");
       const label = document.getElementById(isDashboardView ? "sourceInputLabelDash" : "sourceInputLabel");
       const loc = LOCATIONS[currentLocKey];
-
       if (type === "cctv") {
         input.style.display = "block";
         facingSelect.style.display = "none";
-        if (resetDefault) input.value = "";
+        if (resetDefault) {
+          input.value = "";
+        }
         input.placeholder = "masukkan url rtsp disini";
         if (label) label.textContent = "URL RTSP";
         helper.innerHTML = `Masukkan alamat stream RTSP untuk lokasi <code>${loc.rtspPath}</code>.`;
@@ -1134,13 +1111,13 @@
         input.style.display = "none";
         facingSelect.style.display = "none";
         if (label) label.textContent = "Tidak perlu alamat";
-        helper.innerHTML = "Memakai kamera bawaan laptop melalui <code>getUserMedia</code> (izin kamera browser diperlukan).";
+        helper.innerHTML = `Memakai kamera bawaan laptop melalui <code>getUserMedia</code> (izin kamera browser diperlukan).`;
         updateSourceSummary(type);
       } else if (type === "phone_cam") {
         input.style.display = "none";
         facingSelect.style.display = "block";
         if (label) label.textContent = "Kamera HP (Browser)";
-        helper.innerHTML = "Buka halaman ini langsung di browser HP (HTTPS) lalu pilih <strong>Kamera Belakang</strong> atau <strong>Kamera Depan</strong>. Jaga layar HP tetap menyala saat pemantauan.";
+        helper.innerHTML = `Buka halaman ini langsung di browser HP (HTTPS) lalu pilih <strong>Kamera Belakang</strong> atau <strong>Kamera Depan</strong>. Jaga layar HP tetap menyala saat pemantauan.`;
         updateSourceSummary(type, facingSelect.value);
       } else {
         input.style.display = "block";
@@ -1150,16 +1127,14 @@
         }
         input.placeholder = "Contoh: 192.168.110.216:4747 atau droidcam";
         if (label) label.textContent = "IP Camera / port";
-        helper.innerHTML = "Masukkan <code>IP:Port</code> IP Camera (misal <code>192.168.110.216:4747</code>) di jaringan Wi-Fi yang sama, atau ketik <code>droidcam</code> bila memakai kamera virtual di laptop.";
+        helper.innerHTML = `Masukkan <code>IP:Port</code> IP Camera (misal <code>192.168.110.216:4747</code>) di jaringan Wi-Fi yang sama, atau ketik <code>droidcam</code> bila memakai kamera virtual di laptop.`;
         updateSourceSummary(type);
       }
     }
-
     function handleSourceTypeChange() {
       const view = isDash() ? "dash" : "setup";
       applySourceUiState(view, { resetDefault: true });
     }
-
     function normalizePhoneStreamUrl(raw) {
       let val = (raw || "").trim();
       if (!val) return "";
@@ -1168,11 +1143,8 @@
         const u = new URL(val);
         if (!u.pathname || u.pathname === "/") u.pathname = "/video";
         return u.toString();
-      } catch {
-        return val;
-      }
+      } catch { return val; }
     }
-
     function cleanupCurrentSources() {
       if (renderLoopId) { cancelAnimationFrame(renderLoopId); renderLoopId = null; }
       if (peerConnection) { peerConnection.close(); peerConnection = null; }
@@ -1194,7 +1166,6 @@
       personDetected = false;
       latestMotionScore = 0;
     }
-
     function disconnectStream() {
       cleanupCurrentSources();
       setStreamState("Terputus", "offline");
@@ -1202,7 +1173,6 @@
       updateWorkerStatus();
       appendLog("Stream diputuskan oleh pengguna.");
     }
-
     async function findPhoneCameraDevice() {
       const temp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -1210,10 +1180,9 @@
       temp.getTracks().forEach(t => t.stop());
       if (!cams.length) return null;
       appendLog(`Kamera terdeteksi: ${cams.map((d, i) => `${i}: ${d.label || "tanpa label"}`).join(" | ")}`);
-      const keys = ["droidcam", "iriun", "camo", "ivcam", "phone", "mobile", "epoccam", "virtual"];
+      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
       return cams.find(d => keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
     }
-
     async function connectPhoneDirectCamera(facingMode = "environment") {
       const safeFacing = facingMode === "user" ? "user" : "environment";
       let stream = null;
@@ -1243,7 +1212,6 @@
       appendLog(`${labelText} pada ${LOCATIONS[currentLocKey].name}.`);
       startProcessingLoop();
     }
-
     async function connectRtspStream(rtspUrl) {
       const cleanUrl = (rtspUrl || "").trim();
       if (!/^rtsp:\/\//i.test(cleanUrl)) {
@@ -1259,13 +1227,12 @@
       setStreamState("RTSP siap (butuh relay/bridge browser)", "offline");
       appendLog(`URL RTSP dicatat (${cleanUrl}). Browser tidak mendukung rtsp:// langsung; gunakan relay/bridge HLS/WebRTC jika ingin tampil di canvas.`);
     }
-
     async function connectLaptopCamera() {
       const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cams = devices.filter(d => d.kind === "videoinput");
       probe.getTracks().forEach(t => t.stop());
-      const keys = ["droidcam", "iriun", "camo", "ivcam", "phone", "mobile", "epoccam", "virtual"];
+      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
       const cam = cams.find(d => !keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
       const stream = await navigator.mediaDevices.getUserMedia({
         video: cam
@@ -1283,7 +1250,6 @@
       appendLog(`Kamera laptop aktif pada ${LOCATIONS[currentLocKey].name}.`);
       startProcessingLoop();
     }
-
     async function connectPhoneIpStream(raw) {
       const value = (raw || "").trim();
       if (!value || /^(device|droidcam|hp|phone)$/i.test(value)) {
@@ -1346,7 +1312,6 @@
         mjpegEl.src = url;
       }
     }
-
     async function connectStream() {
       const dash = isDash();
       const type = document.getElementById(dash ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
@@ -1370,7 +1335,6 @@
         appendLog(`Error koneksi: ${err.message || err}`);
       }
     }
-
     function computeMotion(landmarks) {
       const loc = LOCATIONS[currentLocKey];
       if (!landmarks || !landmarks.length) {
@@ -1401,7 +1365,6 @@
       const avgScore = motionHistory.reduce((a, b) => a + b, 0) / motionHistory.length;
       return Number(avgScore.toFixed(4));
     }
-
     function updateWorkerStatus() {
       const loc = LOCATIONS[currentLocKey];
       const now = Date.now();
@@ -1442,7 +1405,6 @@
       document.getElementById("motionBadge").textContent = `Gerakan: ${latestMotionScore.toFixed(3)}`;
       document.getElementById("metricPerson").textContent = personDetected ? "Ya" : "Tidak";
     }
-
     function onPoseResults(results) {
       poseBusy = false;
       const lm = results?.poseLandmarks || null;
@@ -1451,7 +1413,6 @@
       latestMotionScore = personDetected ? computeMotion(lm) : computeMotion(null);
       updateWorkerStatus();
     }
-
     function drawFrameAndPose(sourceEl, width, height) {
       if (!width || !height) return;
       if (canvasEl.width !== width || canvasEl.height !== height) {
@@ -1487,7 +1448,6 @@
         });
       }
     }
-
     function startProcessingLoop() {
       if (renderLoopId) cancelAnimationFrame(renderLoopId);
       const tick = () => {
@@ -1503,35 +1463,35 @@
       renderLoopId = requestAnimationFrame(tick);
     }
 
-    // 1. Kirim ke /api/log (Supabase NesaMate via serverless)
-    async function sendLogToNesaMateApi(dbRecord) {
-      const res = await fetch(LOG_API_ENDPOINT, {
+    async function sendLogToPythonBackend(dbRecord) {
+      if (!PYTHON_BACKEND_URL) {
+        throw new Error("PYTHON_BACKEND_URL belum diatur");
+      }
+      const res = await fetch(`${PYTHON_BACKEND_URL.replace(/\/$/, "")}/api/log`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify(dbRecord)
       });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} ${errText}`);
+      }
       const result = await res.json().catch(() => ({}));
-      if (!res.ok || result?.ok === false) {
-        throw new Error(result?.supabase_info || result?.error || `HTTP ${res.status}`);
+      if (result && result.ok === false) {
+        throw new Error(result.supabase_info || "Backend gagal menyimpan ke Supabase");
       }
-      if (result?.throttled) {
-        return { target: "NesaMate DB (Rate-Limited)", ok: true, throttled: true, reason: result.reason };
-      }
-      return { target: "Supabase NesaMate", ok: true, throttled: false };
+      return true;
     }
 
-    // 2. Kirim ke Supabase Pribadi (kmxqrwbmtejxvsdlsora)
-    async function sendLogToOwnSupabase(dbRecord) {
-      if (!OWN_SUPABASE_URL || !OWN_SUPABASE_KEY) {
-        throw new Error("Konfigurasi Supabase pribadi belum diisi");
-      }
-      const res = await fetch(`${OWN_SUPABASE_URL}/rest/v1/${OWN_SUPABASE_TABLE}`, {
+    async function sendLogToSupabaseDirect(dbRecord) {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TPST_TABLE}`, {
         method: "POST",
         headers: {
-          "apikey": OWN_SUPABASE_KEY,
-          "Authorization": `Bearer ${OWN_SUPABASE_KEY}`,
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
@@ -1541,7 +1501,18 @@
         const errText = await res.text().catch(() => "");
         throw new Error(`HTTP ${res.status} ${errText}`);
       }
-      return { target: "Supabase Pribadi", ok: true };
+      return true;
+    }
+
+    async function sendLogToBackendAndSupabase(dbRecord) {
+      try {
+        await sendLogToPythonBackend(dbRecord);
+        return { target: "Backend Python → Supabase", ok: true };
+      } catch (backendErr) {
+        appendLog(`Backend Python tidak terjangkau (${backendErr.message || backendErr}), fallback langsung ke Supabase...`);
+        await sendLogToSupabaseDirect(dbRecord);
+        return { target: "Supabase (Direct Fallback)", ok: true };
+      }
     }
 
     async function sendLogToSheets() {
@@ -1549,27 +1520,11 @@
       const url = GAS_WEB_APP_URLS[currentLocKey];
       lastLogSentAt = Date.now();
       updateSyncCountdownUi();
-
-      const nowObj = new Date();
-      // Format waktu lokal WIB (Asia/Jakarta, UTC+7):
-      // - recordedAtWib untuk Supabase Pribadi (kolom text): "2026-12-13 23:03:15 WIB"
-      // - recordedAtIsoWib untuk NesaMate (kolom timestamptz): "2026-12-13T23:03:15+07:00"
-      const wibParts = new Intl.DateTimeFormat("sv-SE", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      }).format(nowObj);
-      const recordedAtWib = `${wibParts} WIB`;
-      const recordedAtIsoWib = `${wibParts.replace(" ", "T")}+07:00`;
+      const recordedAt = new Date().toISOString();
       const noteDetail = `${loc.sopLogNote} | Person=${personDetected ? "Yes" : "No"} | Threshold=${loc.motionThreshold}`;
 
       const sheetsPayload = {
-        timestamp: recordedAtWib,
+        timestamp: recordedAt,
         location: loc.name,
         sheet: loc.sheetName,
         status: currentWorkerStatus,
@@ -1577,9 +1532,8 @@
         note: noteDetail
       };
 
-      // Payload untuk Supabase Pribadi (kolom recorded_at bertipe text: "2026-12-13 23:03:15 WIB")
-      const ownDbRecord = {
-        recorded_at: recordedAtWib,
+      const dbRecord = {
+        recorded_at: recordedAt,
         location: loc.name,
         sheet_target: loc.sheetName,
         status: currentWorkerStatus,
@@ -1589,15 +1543,7 @@
         note: noteDetail
       };
 
-      // Payload untuk NesaMate (recorded_at memakai ISO offset +07:00 agar valid untuk timestamptz dengan jam WIB)
-      const nesaMateRecord = {
-        ...ownDbRecord,
-        recorded_at: recordedAtIsoWib
-      };
-
       const tasks = [];
-
-      // Target A: Google Sheets
       if (url && !url.includes("PASTE_")) {
         tasks.push(
           fetch(url, {
@@ -1612,16 +1558,9 @@
         appendLog(`URL Google Apps Script untuk ${loc.sheetName} belum diatur.`);
       }
 
-      // Target B: Supabase NesaMate via /api/log
       tasks.push(
-        sendLogToNesaMateApi(nesaMateRecord)
-          .catch(err => ({ target: "Supabase NesaMate", ok: false, err: err.message || err }))
-      );
-
-      // Target C: Supabase Pribadi (kmxqrwbmtejxvsdlsora)
-      tasks.push(
-        sendLogToOwnSupabase(ownDbRecord)
-          .catch(err => ({ target: "Supabase Pribadi", ok: false, err: err.message || err }))
+        sendLogToBackendAndSupabase(dbRecord)
+          .catch(err => ({ target: "Backend/Supabase", ok: false, err: err.message || err }))
       );
 
       const results = await Promise.all(tasks);
@@ -1630,14 +1569,9 @@
         lastLogTimeLabel = nowTimeStr();
         updateSyncCountdownUi();
       }
-
       results.forEach(r => {
         if (r.ok) {
-          if (r.throttled) {
-            appendLog(`Melewati simpan DB (${r.target}): ${r.reason || "Maks 1x/menit kecuali status berubah"}`);
-          } else {
-            appendLog(`Terkirim ke ${r.target}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
-          }
+          appendLog(`Terkirim ke ${r.target}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
         } else {
           appendLog(`Gagal kirim ke ${r.target}: ${r.err}`);
         }
