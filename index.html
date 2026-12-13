@@ -415,7 +415,8 @@
       background: var(--green);
       border-radius: 13px;
       overflow: hidden;
-      min-height: 360px;
+      min-height: 240px;
+      max-height: 340px;
       display: grid;
       place-items: center;
     }
@@ -431,9 +432,9 @@
     }
     .area { top: 12px; left: 12px; }
     .motion { bottom: 12px; right: 12px; font-family: "JetBrains Mono", monospace; }
-    canvas { width: 100%; height: auto; max-height: 470px; display: block; object-fit: contain; }
+    canvas { width: 100%; height: auto; max-height: 340px; display: block; object-fit: contain; }
     video, #mjpegFallback { display: none; }
-    #mjpegFallback { width: 100%; max-height: 470px; object-fit: contain; }
+    #mjpegFallback { width: 100%; max-height: 340px; object-fit: contain; }
     .side { display: flex; flex-direction: column; gap: 14px; }
     .status-box {
       background: var(--card);
@@ -513,7 +514,7 @@
       font-size: 11.5px;
     }
     .log {
-      height: 160px;
+      height: 120px;
       overflow-y: auto;
       background: var(--bg);
       border-radius: 11px;
@@ -523,6 +524,119 @@
       color: var(--text);
     }
     .log-line { margin-bottom: 5px; word-break: break-word; }
+    .cam-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-dash-box {
+      padding: 11px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .mini-dash-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mini-dash-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      line-height: 1.25;
+    }
+    .mini-dash-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mini-early-note {
+      font-size: 11px;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid #c6e2d0;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .mini-cols-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .mini-cols-grid { grid-template-columns: 1fr; }
+    }
+    .mini-col-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 7px 9px;
+      min-height: 54px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .mini-col-card.empty {
+      border-style: dashed;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-col-card.fading {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    .mini-col-slot {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .mini-col-time {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--green);
+      margin-bottom: 1px;
+    }
+    .mini-col-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .mini-col-detail {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .mini-sync-banner {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--ok-soft);
+      border: 1px solid #c6e2d0;
+      color: var(--ok);
+      font-size: 11px;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(3px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .mini-sync-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
     footer {
       text-align: center;
       font-size: 12.5px;
@@ -631,6 +745,7 @@
           <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
         </div>
       </div>
+
       <div class="card">
         <div class="card-head">
           <div class="eyebrow">Langkah 1</div>
@@ -648,54 +763,7 @@
           </button>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head">
-          <div class="eyebrow">Langkah 2</div>
-          <div class="card-title">Pilih sumber kamera</div>
-          <div class="card-desc">Gunakan CCTV RTSP, kamera laptop, kamera HP langsung, atau IP camera.</div>
-        </div>
-        <div class="form-grid">
-          <div>
-            <label for="sourceTypeSelect">Jenis sumber</label>
-            <select id="sourceTypeSelect" onchange="handleSourceTypeChange()">
-              <option value="cctv">CCTV (RTSP)</option>
-              <option value="laptop">Kamera Laptop</option>
-              <option value="phone_cam">Kamera HP</option>
-              <option value="phone_ip">IP Camera</option>
-            </select>
-          </div>
-          <div>
-            <label for="sourceInput" id="sourceInputLabel">URL RTSP</label>
-            <input id="sourceInput" type="text"
-                   value=""
-                   placeholder="masukkan url rtsp disini" />
-            <select id="phoneFacingSelect" style="display:none;" onchange="handlePhoneFacingChange()">
-              <option value="environment">Kamera Belakang (Utama)</option>
-              <option value="user">Kamera Depan</option>
-            </select>
-          </div>
-          <div>
-            <label>&nbsp;</label>
-            <button class="btn btn-secondary" onclick="handleSourceTypeChange()">Atur ulang</button>
-          </div>
-        </div>
-        <p class="helper" id="sourceHelper">
-          Masukkan alamat stream RTSP untuk lokasi <code>cctv-limbah</code>.
-        </p>
-        <div class="summary">
-          <div class="summary-item">
-            <span>Lokasi aktif</span>
-            <strong id="summaryLocation">Mesin Pengolah Sampah Makanan</strong>
-          </div>
-          <div class="summary-item">
-            <span>Sumber kamera</span>
-            <strong id="summarySource">CCTV (RTSP)</strong>
-          </div>
-          <div class="summary-item">
-            <span>Target Google Sheets &amp; DB</span>
-            <strong id="summarySheet">Sheet Mesin Sampah Makanan + Backend/Supabase</strong>
-          </div>
-        </div>
+
         <div class="action-row">
           <button class="btn btn-primary" onclick="goToDashboard()">Buka dashboard</button>
         </div>
@@ -709,8 +777,8 @@
     <div class="container">
       <div class="dash-top">
         <div>
-          <div class="eyebrow">Dashboard pemantauan</div>
-          <h2 id="dashboardTitle">Mesin Pengolah Sampah Makanan</h2>
+          <div class="eyebrow">Dashboard Pemantauan</div>
+          <h2 id="dashboardTitle">Lokasi Mesin Pengelola Limbah Makanan</h2>
           <p id="dashboardSopNote">Acuan SOP: Pre-start check mesin, bebas benda asing keras, K3/APD lengkap &amp; logbook harian.</p>
         </div>
         <div class="topbar-right">
@@ -721,14 +789,44 @@
           <button class="btn btn-secondary btn-sm" onclick="logoutUser()">Keluar</button>
         </div>
       </div>
+
       <div class="card">
         <div class="monitor">
-          <div class="video-box">
-            <div class="overlay area" id="areaBadge">Area: Mesin Pengolah Sampah Makanan</div>
-            <canvas id="outputCanvas" width="640" height="360"></canvas>
-            <video id="sourceVideo" playsinline muted autoplay crossorigin="anonymous"></video>
-            <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP Camera" />
-            <div class="overlay motion" id="motionBadge">Gerakan: 0.000</div>
+          <div class="cam-col">
+            <div class="video-box">
+              <div class="overlay area" id="areaBadge">Area: Lokasi Mesin Pengelola Limbah Makanan</div>
+              <canvas id="outputCanvas" width="640" height="360"></canvas>
+              <video id="sourceVideo" playsinline muted autoplay crossorigin="anonymous"></video>
+              <img id="mjpegFallback" crossorigin="anonymous" alt="Stream IP Camera" />
+              <div class="overlay motion" id="motionBadge">Gerakan: 0.000</div>
+            </div>
+
+            <div class="mini-dash-box" id="miniRollingDashboard">
+              <div class="mini-dash-head">
+                <div class="mini-dash-title">Pekerja Aktif (3 Menit Pertama • Update Tiap 1 Menit)</div>
+                <div class="mini-dash-sub" id="miniWindowCounter">Slot: 0 / 3 menit</div>
+              </div>
+              <div class="mini-early-note">
+                Catatan: Seluruh data sudah tersimpan di Sheets &amp; Supabase.
+              </div>
+              <div class="mini-cols-grid">
+                <div class="mini-col-card empty" id="miniSlot0">
+                  <div class="mini-col-slot">Menit ke-1</div>
+                  <div class="mini-col-detail">Menunggu...</div>
+                </div>
+                <div class="mini-col-card empty" id="miniSlot1">
+                  <div class="mini-col-slot">Menit ke-2</div>
+                  <div class="mini-col-detail">Menunggu...</div>
+                </div>
+                <div class="mini-col-card empty" id="miniSlot2">
+                  <div class="mini-col-slot">Menit ke-3</div>
+                  <div class="mini-col-detail">Menunggu...</div>
+                </div>
+              </div>
+              <div class="mini-sync-banner" id="miniSyncBanner">
+                Seluruh data sudah masuk ke Supabase dan Sheets
+              </div>
+            </div>
           </div>
           <div class="side">
             <div class="status-box">
@@ -747,10 +845,8 @@
             <div class="status-box">
               <div class="log-head">
                 <div>
-                  <div class="eyebrow">Sinkronisasi tiap 1 menit</div>
-                  <div class="card-title" style="font-size:16px;">Log Sheets, Backend &amp; DB</div>
+                  <div class="eyebrow">Sinkronisasi data setiap 1 menit</div>
                 </div>
-                <span class="sheet-pill" id="sheetTargetPill">Sheet Mesin Sampah Makanan</span>
               </div>
               <div class="sync-meta">
                 <span>Log terakhir: <strong id="lastSentLabel">Belum ada</strong></span>
@@ -761,6 +857,7 @@
           </div>
         </div>
       </div>
+
       <div class="card">
         <div class="card-head">
           <div class="eyebrow">Pengaturan</div>
@@ -819,26 +916,22 @@
       loc2: "https://script.google.com/macros/s/AKfycbyGsrfsUzCVtPMwPGEkOMb2ObBx281ZBlKw9VBh3vfsUihEKcW_ajx2uF9-Llp8yDR_/exec"
     };
 
-    // Konfigurasi Backend Python (Flask)
-    // Otomatis memakai origin saat dibuka lewat Flask (mis. http://192.168.1.10:5000/app),
-    // atau mengarah ke server Flask lokal saat dibuka dari Vercel/GitHub/file.
-    const DEFAULT_PYTHON_BACKEND_URL = "http://127.0.0.1:5000";
-    const PYTHON_BACKEND_URL = (
-      window.location.port === "5000" && window.location.protocol.startsWith("http")
-    ) ? window.location.origin : DEFAULT_PYTHON_BACKEND_URL;
+    // Endpoint Serverless Vercel untuk Supabase NesaMate
+    const LOG_API_ENDPOINT = "/api/log";
 
-    // Konfigurasi Supabase (Fallback langsung jika backend Python sedang tidak aktif)
-    const SUPABASE_URL = "https://kmxqrwbmtejxvsdlsora.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_LberFnQMGrd3zbj5m480HQ__viYsy0-";
-    const SUPABASE_TPST_TABLE = "tpst_activity_logs";
+    // Konfigurasi Supabase Pribadi (kirim paralel selain ke /api/log NesaMate)
+    const OWN_SUPABASE_URL = "https://kmxqrwbmtejxvsdlsora.supabase.co";
+    const OWN_SUPABASE_KEY = "sb_publishable_LberFnQMGrd3zbj5m480HQ__viYsy0-";
+    const OWN_SUPABASE_TABLE = "tpst_activity_logs";
 
     const INACTIVE_LIMIT_MS = 3 * 60 * 1000;
     const LOG_INTERVAL_MS = 60 * 1000;
     const POSE_INTERVAL_MS = 100;
     const POSE_MAX_WIDTH = 480;
+
     const LOCATIONS = {
       loc1: {
-        name: "Mesin Pengolah Sampah Makanan",
+        name: "Lokasi Mesin Pengelola Limbah Makanan",
         sheetName: "Sheet Mesin Sampah Makanan",
         sopDesc: "Acuan SOP Pengoperasian Mesin Pengolah Sampah: Pre-start check mesin, bahan bebas benda asing keras, K3/APD lengkap & logbook harian.",
         sopLogNote: "SOP Pengoperasian Mesin Pengolah Sampah (Pre-start check, bebas benda asing, K3/APD)",
@@ -847,10 +940,10 @@
         jitterDeadzone: 0.0028,
         motionWindow: 10,
         defaultWeight: 0.35,
-        landmarkWeights: { 11:1.5,12:1.5,13:2,14:2,15:2.2,16:2.2,23:1.1,24:1.1 }
+        landmarkWeights: { 11: 1.5, 12: 1.5, 13: 2, 14: 2, 15: 2.2, 16: 2.2, 23: 1.1, 24: 1.1 }
       },
       loc2: {
-        name: "Pemilah Sampah Plastik Manual",
+        name: "Lokasi Pemilah Limbah Plastik",
         sheetName: "Sheet Pemilahan Plastik Manual",
         sopDesc: "Acuan SOP Penerimaan & Pemilahan TPS 3R: Pemilahan manual fraksi layak jual/daur ulang & residu, penimbangan serta logbook.",
         sopLogNote: "SOP Penerimaan & Pemilahan TPS 3R (Pemilahan manual, timbang & logbook)",
@@ -859,9 +952,10 @@
         jitterDeadzone: 0.002,
         motionWindow: 10,
         defaultWeight: 0.25,
-        landmarkWeights: { 11:1.1,12:1.1,13:2.2,14:2.2,15:2.8,16:2.8,23:0.5,24:0.5 }
+        landmarkWeights: { 11: 1.1, 12: 1.1, 13: 2.2, 14: 2.2, 15: 2.8, 16: 2.8, 23: 0.5, 24: 0.5 }
       }
     };
+
     let currentLocKey = "loc1";
     let pendingTargetPage = "pageSetup";
     let peerConnection = null;
@@ -882,12 +976,17 @@
     let poseReady = false;
     let poseBusy = false;
     let lastPoseSentAt = 0;
+    // Menyimpan maksimal 3 data log (3 menit pertama); data ke-4 akan menggeser & menghapus data terlama
+    let rollingLogSlots = [];
+    let syncBannerTimer = null;
+
     const videoEl = document.getElementById("sourceVideo");
     const mjpegEl = document.getElementById("mjpegFallback");
     const canvasEl = document.getElementById("outputCanvas");
     const ctx = canvasEl.getContext("2d");
     const poseWorkCanvas = document.createElement("canvas");
     const poseWorkCtx = poseWorkCanvas.getContext("2d");
+
     const isDash = () => document.getElementById("pageDashboard").classList.contains("active");
     const isAuthenticated = () => sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
 
@@ -896,12 +995,14 @@
       const fb = img.parentNode && img.parentNode.querySelector(".logo-text");
       if (fb) fb.remove();
     }
+
     function handleLogoError(img, fallbackText) {
       img.style.display = "none";
       if (img.parentNode && !img.parentNode.querySelector(".logo-text")) {
         img.parentNode.insertAdjacentHTML("beforeend", `<span class="logo-text">${fallbackText}</span>`);
       }
     }
+
     function applyBrandLogos() {
       document.querySelectorAll("img[data-brand-logo]").forEach(img => {
         const key = img.getAttribute("data-brand-logo");
@@ -910,12 +1011,14 @@
         }
       });
     }
+
     function showPage(pageId) {
       ["pageLanding", "pageLogin", "pageSetup", "pageDashboard"].forEach(id => {
         document.getElementById(id).classList.toggle("active", id === pageId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
     function openProtectedTarget(targetPage) {
       if (targetPage === "pageDashboard") {
         syncSourceControls("dash", "setup");
@@ -923,7 +1026,7 @@
         document.getElementById("dashboardTitle").textContent = loc.name;
         document.getElementById("dashboardSopNote").textContent = loc.sopDesc;
         document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
-        document.getElementById("sheetTargetPill").textContent = loc.sheetName;
+        const pillEl = document.getElementById("sheetTargetPill"); if (pillEl) pillEl.textContent = loc.sheetName;
         showPage("pageDashboard");
         appendLog(`Dashboard dibuka untuk ${loc.name}.`);
       } else {
@@ -931,6 +1034,7 @@
         showPage("pageSetup");
       }
     }
+
     function goToLogin(targetPage = "pageSetup") {
       pendingTargetPage = targetPage;
       document.getElementById("loginError").classList.remove("show");
@@ -939,6 +1043,7 @@
       showPage("pageLogin");
       setTimeout(() => document.getElementById("loginUsername").focus(), 50);
     }
+
     function handleLoginSubmit(event) {
       event.preventDefault();
       const user = document.getElementById("loginUsername").value.trim();
@@ -952,6 +1057,7 @@
         errEl.classList.add("show");
       }
     }
+
     function logoutUser() {
       cleanupCurrentSources();
       sessionStorage.removeItem(AUTH_SESSION_KEY);
@@ -960,6 +1066,7 @@
       updateWorkerStatus();
       showPage("pageLanding");
     }
+
     function goToSetup() {
       if (!isAuthenticated()) {
         goToLogin("pageSetup");
@@ -967,6 +1074,7 @@
       }
       openProtectedTarget("pageSetup");
     }
+
     function goToDashboard() {
       if (!isAuthenticated()) {
         goToLogin("pageSetup");
@@ -974,6 +1082,7 @@
       }
       openProtectedTarget("pageDashboard");
     }
+
     function syncSourceControls(targetView, sourceView) {
       const targetType = document.getElementById(targetView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
       const sourceType = document.getElementById(sourceView === "dash" ? "sourceTypeSelectDash" : "sourceTypeSelect");
@@ -981,11 +1090,12 @@
       const sourceInput = document.getElementById(sourceView === "dash" ? "sourceInputDash" : "sourceInput");
       const targetFacing = document.getElementById(targetView === "dash" ? "phoneFacingSelectDash" : "phoneFacingSelect");
       const sourceFacing = document.getElementById(sourceView === "dash" ? "phoneFacingSelectDash" : "phoneFacingSelect");
-      targetType.value = sourceType.value;
-      targetInput.value = sourceInput.value;
-      targetFacing.value = sourceFacing.value;
+      if (targetType && sourceType) targetType.value = sourceType.value;
+      if (targetInput && sourceInput) targetInput.value = sourceInput.value;
+      if (targetFacing && sourceFacing) targetFacing.value = sourceFacing.value;
       applySourceUiState(targetView, { resetDefault: false });
     }
+
     function updateSourceSummary(type, facingValue = "environment") {
       const summaryEl = document.getElementById("summarySource");
       if (!summaryEl) return;
@@ -995,6 +1105,7 @@
         summaryEl.textContent = facingValue === "user" ? "Kamera HP (Depan)" : "Kamera HP (Belakang)";
       } else summaryEl.textContent = "IP Camera";
     }
+
     function handlePhoneFacingChange() {
       const dash = isDash();
       const facing = document.getElementById(dash ? "phoneFacingSelectDash" : "phoneFacingSelect").value;
@@ -1002,9 +1113,11 @@
       otherFacing.value = facing;
       updateSourceSummary("phone_cam", facing);
     }
+
     function nowTimeStr() {
       return new Date().toLocaleTimeString("id-ID", { hour12: false });
     }
+
     function appendLog(message) {
       const el = document.getElementById("logConsole");
       const line = document.createElement("div");
@@ -1012,15 +1125,75 @@
       line.textContent = `[${nowTimeStr()}] ${message}`;
       el.prepend(line);
     }
+
     function setStreamState(text, state = "offline") {
       document.getElementById("streamStateLabel").textContent = text;
       document.getElementById("statusDot").className = `dot ${state}`;
     }
+
     function setMpLabel(text, color = "#6f6b61") {
       const el = document.getElementById("mpEngineLabel");
       el.textContent = text;
       el.style.color = color;
     }
+
+    function renderRollingMiniDashboard() {
+      const counterEl = document.getElementById("miniWindowCounter");
+      if (counterEl) {
+        counterEl.textContent = `Slot: ${rollingLogSlots.length} / 3 menit`;
+      }
+      for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`miniSlot${i}`);
+        if (!card) continue;
+        const item = rollingLogSlots[i];
+        if (!item) {
+          card.className = "mini-col-card empty";
+          card.innerHTML = `
+            <div class="mini-col-slot">Menit ke-${i + 1}</div>
+            <div class="mini-col-detail">Menunggu...</div>
+          `;
+        } else {
+          card.className = "mini-col-card";
+          card.innerHTML = `
+            <div class="mini-col-slot">Menit ke-${i + 1}</div>
+            <div class="mini-col-time">Pukul ${item.clockWib} WIB</div>
+            <div class="mini-col-status">${item.status}</div>
+            <div class="mini-col-detail">Gerakan ${item.motionText} • Orang: ${item.personText}</div>
+          `;
+        }
+      }
+    }
+
+    function triggerSyncCompleteAndClearSlots(entry) {
+      const banner = document.getElementById("miniSyncBanner");
+      // Masukkan log baru ke antrean 3 kolom (maksimal 3 item)
+      rollingLogSlots.push(entry);
+      if (rollingLogSlots.length > 3) {
+        rollingLogSlots.shift();
+      }
+      renderRollingMiniDashboard();
+
+      // Setelah 3 menit pertama penuh (3 kolom terisi), tampilkan notifikasi lalu kosongkan kolom agar berganti data berikutnya
+      if (rollingLogSlots.length >= 3) {
+        if (banner) {
+          banner.textContent = "Seluruh data sudah masuk ke Supabase dan Sheets";
+          banner.classList.add("show");
+        }
+        if (syncBannerTimer) clearTimeout(syncBannerTimer);
+        syncBannerTimer = setTimeout(() => {
+          for (let i = 0; i < 3; i++) {
+            const c = document.getElementById(`miniSlot${i}`);
+            if (c) c.classList.add("fading");
+          }
+          setTimeout(() => {
+            rollingLogSlots = [];
+            renderRollingMiniDashboard();
+            if (banner) banner.classList.remove("show");
+          }, 360);
+        }, 3500);
+      }
+    }
+
     function updateSyncCountdownUi() {
       const remainingMs = Math.max(0, LOG_INTERVAL_MS - (Date.now() - lastLogSentAt));
       const totalSec = Math.ceil(remainingMs / 1000);
@@ -1031,6 +1204,7 @@
       if (nextEl) nextEl.textContent = `${mins}:${secs}`;
       if (lastEl) lastEl.textContent = lastLogTimeLabel;
     }
+
     function loadScriptWithFallback(urls) {
       return new Promise((resolve, reject) => {
         let i = 0;
@@ -1046,6 +1220,7 @@
         next();
       });
     }
+
     async function initMediaPipePose() {
       try {
         setMpLabel("MediaPipe Pose: Memuat...", "#9a6a12");
@@ -1077,32 +1252,45 @@
         appendLog(`Gagal memuat MediaPipe Pose: ${err.message || err}`);
       }
     }
+
     function selectLocation(locKey) {
       currentLocKey = locKey;
       const loc = LOCATIONS[locKey];
       prevLandmarks = null;
       motionHistory = [];
       latestMotionScore = 0;
-      document.getElementById("optLoc1").classList.toggle("selected", locKey === "loc1");
-      document.getElementById("optLoc2").classList.toggle("selected", locKey === "loc2");
-      document.getElementById("summaryLocation").textContent = loc.name;
-      document.getElementById("summarySheet").textContent = `${loc.sheetName} + Backend/Supabase`;
-      applySourceUiState(isDash() ? "dash" : "setup", { resetDefault: true });
+      const opt1 = document.getElementById("optLoc1");
+      const opt2 = document.getElementById("optLoc2");
+      if (opt1) opt1.classList.toggle("selected", locKey === "loc1");
+      if (opt2) opt2.classList.toggle("selected", locKey === "loc2");
+      const sumLoc = document.getElementById("summaryLocation");
+      const sumSheet = document.getElementById("summarySheet");
+      if (sumLoc) sumLoc.textContent = loc.name;
+      if (sumSheet) sumSheet.textContent = `${loc.sheetName} + NesaMate & Supabase Pribadi`;
+      if (isDash()) {
+        document.getElementById("dashboardTitle").textContent = loc.name;
+        document.getElementById("dashboardSopNote").textContent = loc.sopDesc;
+        document.getElementById("areaBadge").textContent = `Area: ${loc.name}`;
+        const pillEl = document.getElementById("sheetTargetPill"); if (pillEl) pillEl.textContent = loc.sheetName;
+        applySourceUiState("dash", { resetDefault: true });
+      }
     }
+
     function applySourceUiState(view = "setup", { resetDefault = true } = {}) {
       const isDashboardView = view === "dash";
-      const type = document.getElementById(isDashboardView ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
+      const typeEl = document.getElementById(isDashboardView ? "sourceTypeSelectDash" : "sourceTypeSelect");
       const input = document.getElementById(isDashboardView ? "sourceInputDash" : "sourceInput");
       const facingSelect = document.getElementById(isDashboardView ? "phoneFacingSelectDash" : "phoneFacingSelect");
       const helper = document.getElementById(isDashboardView ? "sourceHelperDash" : "sourceHelper");
       const label = document.getElementById(isDashboardView ? "sourceInputLabelDash" : "sourceInputLabel");
+      if (!typeEl || !input || !facingSelect || !helper) return;
+      const type = typeEl.value;
       const loc = LOCATIONS[currentLocKey];
+
       if (type === "cctv") {
         input.style.display = "block";
         facingSelect.style.display = "none";
-        if (resetDefault) {
-          input.value = "";
-        }
+        if (resetDefault) input.value = "";
         input.placeholder = "masukkan url rtsp disini";
         if (label) label.textContent = "URL RTSP";
         helper.innerHTML = `Masukkan alamat stream RTSP untuk lokasi <code>${loc.rtspPath}</code>.`;
@@ -1111,13 +1299,13 @@
         input.style.display = "none";
         facingSelect.style.display = "none";
         if (label) label.textContent = "Tidak perlu alamat";
-        helper.innerHTML = `Memakai kamera bawaan laptop melalui <code>getUserMedia</code> (izin kamera browser diperlukan).`;
+        helper.innerHTML = "Memakai kamera bawaan laptop melalui <code>getUserMedia</code> (izin kamera browser diperlukan).";
         updateSourceSummary(type);
       } else if (type === "phone_cam") {
         input.style.display = "none";
         facingSelect.style.display = "block";
         if (label) label.textContent = "Kamera HP (Browser)";
-        helper.innerHTML = `Buka halaman ini langsung di browser HP (HTTPS) lalu pilih <strong>Kamera Belakang</strong> atau <strong>Kamera Depan</strong>. Jaga layar HP tetap menyala saat pemantauan.`;
+        helper.innerHTML = "Buka halaman ini langsung di browser HP (HTTPS) lalu pilih <strong>Kamera Belakang</strong> atau <strong>Kamera Depan</strong>. Jaga layar HP tetap menyala saat pemantauan.";
         updateSourceSummary(type, facingSelect.value);
       } else {
         input.style.display = "block";
@@ -1127,14 +1315,16 @@
         }
         input.placeholder = "Contoh: 192.168.110.216:4747 atau droidcam";
         if (label) label.textContent = "IP Camera / port";
-        helper.innerHTML = `Masukkan <code>IP:Port</code> IP Camera (misal <code>192.168.110.216:4747</code>) di jaringan Wi-Fi yang sama, atau ketik <code>droidcam</code> bila memakai kamera virtual di laptop.`;
+        helper.innerHTML = "Masukkan <code>IP:Port</code> IP Camera (misal <code>192.168.110.216:4747</code>) di jaringan Wi-Fi yang sama, atau ketik <code>droidcam</code> bila memakai kamera virtual di laptop.";
         updateSourceSummary(type);
       }
     }
+
     function handleSourceTypeChange() {
       const view = isDash() ? "dash" : "setup";
       applySourceUiState(view, { resetDefault: true });
     }
+
     function normalizePhoneStreamUrl(raw) {
       let val = (raw || "").trim();
       if (!val) return "";
@@ -1143,8 +1333,11 @@
         const u = new URL(val);
         if (!u.pathname || u.pathname === "/") u.pathname = "/video";
         return u.toString();
-      } catch { return val; }
+      } catch {
+        return val;
+      }
     }
+
     function cleanupCurrentSources() {
       if (renderLoopId) { cancelAnimationFrame(renderLoopId); renderLoopId = null; }
       if (peerConnection) { peerConnection.close(); peerConnection = null; }
@@ -1166,6 +1359,7 @@
       personDetected = false;
       latestMotionScore = 0;
     }
+
     function disconnectStream() {
       cleanupCurrentSources();
       setStreamState("Terputus", "offline");
@@ -1173,6 +1367,7 @@
       updateWorkerStatus();
       appendLog("Stream diputuskan oleh pengguna.");
     }
+
     async function findPhoneCameraDevice() {
       const temp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -1180,9 +1375,10 @@
       temp.getTracks().forEach(t => t.stop());
       if (!cams.length) return null;
       appendLog(`Kamera terdeteksi: ${cams.map((d, i) => `${i}: ${d.label || "tanpa label"}`).join(" | ")}`);
-      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
+      const keys = ["droidcam", "iriun", "camo", "ivcam", "phone", "mobile", "epoccam", "virtual"];
       return cams.find(d => keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
     }
+
     async function connectPhoneDirectCamera(facingMode = "environment") {
       const safeFacing = facingMode === "user" ? "user" : "environment";
       let stream = null;
@@ -1212,6 +1408,7 @@
       appendLog(`${labelText} pada ${LOCATIONS[currentLocKey].name}.`);
       startProcessingLoop();
     }
+
     async function connectRtspStream(rtspUrl) {
       const cleanUrl = (rtspUrl || "").trim();
       if (!/^rtsp:\/\//i.test(cleanUrl)) {
@@ -1227,12 +1424,13 @@
       setStreamState("RTSP siap (butuh relay/bridge browser)", "offline");
       appendLog(`URL RTSP dicatat (${cleanUrl}). Browser tidak mendukung rtsp:// langsung; gunakan relay/bridge HLS/WebRTC jika ingin tampil di canvas.`);
     }
+
     async function connectLaptopCamera() {
       const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cams = devices.filter(d => d.kind === "videoinput");
       probe.getTracks().forEach(t => t.stop());
-      const keys = ["droidcam","iriun","camo","ivcam","phone","mobile","epoccam","virtual"];
+      const keys = ["droidcam", "iriun", "camo", "ivcam", "phone", "mobile", "epoccam", "virtual"];
       const cam = cams.find(d => !keys.some(k => (d.label || "").toLowerCase().includes(k))) || cams[0];
       const stream = await navigator.mediaDevices.getUserMedia({
         video: cam
@@ -1250,6 +1448,7 @@
       appendLog(`Kamera laptop aktif pada ${LOCATIONS[currentLocKey].name}.`);
       startProcessingLoop();
     }
+
     async function connectPhoneIpStream(raw) {
       const value = (raw || "").trim();
       if (!value || /^(device|droidcam|hp|phone)$/i.test(value)) {
@@ -1312,6 +1511,7 @@
         mjpegEl.src = url;
       }
     }
+
     async function connectStream() {
       const dash = isDash();
       const type = document.getElementById(dash ? "sourceTypeSelectDash" : "sourceTypeSelect").value;
@@ -1335,6 +1535,7 @@
         appendLog(`Error koneksi: ${err.message || err}`);
       }
     }
+
     function computeMotion(landmarks) {
       const loc = LOCATIONS[currentLocKey];
       if (!landmarks || !landmarks.length) {
@@ -1365,6 +1566,7 @@
       const avgScore = motionHistory.reduce((a, b) => a + b, 0) / motionHistory.length;
       return Number(avgScore.toFixed(4));
     }
+
     function updateWorkerStatus() {
       const loc = LOCATIONS[currentLocKey];
       const now = Date.now();
@@ -1405,6 +1607,7 @@
       document.getElementById("motionBadge").textContent = `Gerakan: ${latestMotionScore.toFixed(3)}`;
       document.getElementById("metricPerson").textContent = personDetected ? "Ya" : "Tidak";
     }
+
     function onPoseResults(results) {
       poseBusy = false;
       const lm = results?.poseLandmarks || null;
@@ -1413,6 +1616,7 @@
       latestMotionScore = personDetected ? computeMotion(lm) : computeMotion(null);
       updateWorkerStatus();
     }
+
     function drawFrameAndPose(sourceEl, width, height) {
       if (!width || !height) return;
       if (canvasEl.width !== width || canvasEl.height !== height) {
@@ -1448,6 +1652,7 @@
         });
       }
     }
+
     function startProcessingLoop() {
       if (renderLoopId) cancelAnimationFrame(renderLoopId);
       const tick = () => {
@@ -1463,35 +1668,35 @@
       renderLoopId = requestAnimationFrame(tick);
     }
 
-    async function sendLogToPythonBackend(dbRecord) {
-      if (!PYTHON_BACKEND_URL) {
-        throw new Error("PYTHON_BACKEND_URL belum diatur");
-      }
-      const res = await fetch(`${PYTHON_BACKEND_URL.replace(/\/$/, "")}/api/log`, {
+    // 1. Kirim ke /api/log (Supabase NesaMate via serverless)
+    async function sendLogToNesaMateApi(dbRecord) {
+      const res = await fetch(LOG_API_ENDPOINT, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify(dbRecord)
       });
-      if (!res.ok) {
-        const errText = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} ${errText}`);
-      }
       const result = await res.json().catch(() => ({}));
-      if (result && result.ok === false) {
-        throw new Error(result.supabase_info || "Backend gagal menyimpan ke Supabase");
+      if (!res.ok || result?.ok === false) {
+        throw new Error(result?.supabase_info || result?.error || `HTTP ${res.status}`);
       }
-      return true;
+      if (result?.throttled) {
+        return { target: "NesaMate DB (Rate-Limited)", ok: true, throttled: true, reason: result.reason };
+      }
+      return { target: "Supabase NesaMate", ok: true, throttled: false };
     }
 
-    async function sendLogToSupabaseDirect(dbRecord) {
-      if (!SUPABASE_URL || !SUPABASE_KEY) return false;
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TPST_TABLE}`, {
+    // 2. Kirim ke Supabase Pribadi (kmxqrwbmtejxvsdlsora)
+    async function sendLogToOwnSupabase(dbRecord) {
+      if (!OWN_SUPABASE_URL || !OWN_SUPABASE_KEY) {
+        throw new Error("Konfigurasi Supabase pribadi belum diisi");
+      }
+      const res = await fetch(`${OWN_SUPABASE_URL}/rest/v1/${OWN_SUPABASE_TABLE}`, {
         method: "POST",
         headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "apikey": OWN_SUPABASE_KEY,
+          "Authorization": `Bearer ${OWN_SUPABASE_KEY}`,
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
@@ -1501,18 +1706,7 @@
         const errText = await res.text().catch(() => "");
         throw new Error(`HTTP ${res.status} ${errText}`);
       }
-      return true;
-    }
-
-    async function sendLogToBackendAndSupabase(dbRecord) {
-      try {
-        await sendLogToPythonBackend(dbRecord);
-        return { target: "Backend Python → Supabase", ok: true };
-      } catch (backendErr) {
-        appendLog(`Backend Python tidak terjangkau (${backendErr.message || backendErr}), fallback langsung ke Supabase...`);
-        await sendLogToSupabaseDirect(dbRecord);
-        return { target: "Supabase (Direct Fallback)", ok: true };
-      }
+      return { target: "Supabase Pribadi", ok: true };
     }
 
     async function sendLogToSheets() {
@@ -1520,11 +1714,28 @@
       const url = GAS_WEB_APP_URLS[currentLocKey];
       lastLogSentAt = Date.now();
       updateSyncCountdownUi();
-      const recordedAt = new Date().toISOString();
+    renderRollingMiniDashboard();
+
+      const nowObj = new Date();
+      // Format waktu lokal WIB (Asia/Jakarta, UTC+7):
+      // - recordedAtWib untuk Supabase Pribadi (kolom text): "2026-12-13 23:03:15 WIB"
+      // - recordedAtIsoWib untuk NesaMate (kolom timestamptz): "2026-12-13T23:03:15+07:00"
+      const wibParts = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(nowObj);
+      const recordedAtWib = `${wibParts} WIB`;
+      const recordedAtIsoWib = `${wibParts.replace(" ", "T")}+07:00`;
       const noteDetail = `${loc.sopLogNote} | Person=${personDetected ? "Yes" : "No"} | Threshold=${loc.motionThreshold}`;
 
       const sheetsPayload = {
-        timestamp: recordedAt,
+        timestamp: recordedAtWib,
         location: loc.name,
         sheet: loc.sheetName,
         status: currentWorkerStatus,
@@ -1532,8 +1743,9 @@
         note: noteDetail
       };
 
-      const dbRecord = {
-        recorded_at: recordedAt,
+      // Payload untuk Supabase Pribadi (kolom recorded_at bertipe text: "2026-12-13 23:03:15 WIB")
+      const ownDbRecord = {
+        recorded_at: recordedAtWib,
         location: loc.name,
         sheet_target: loc.sheetName,
         status: currentWorkerStatus,
@@ -1543,7 +1755,15 @@
         note: noteDetail
       };
 
+      // Payload untuk NesaMate (recorded_at memakai ISO offset +07:00 agar valid untuk timestamptz dengan jam WIB)
+      const nesaMateRecord = {
+        ...ownDbRecord,
+        recorded_at: recordedAtIsoWib
+      };
+
       const tasks = [];
+
+      // Target A: Google Sheets
       if (url && !url.includes("PASTE_")) {
         tasks.push(
           fetch(url, {
@@ -1558,9 +1778,16 @@
         appendLog(`URL Google Apps Script untuk ${loc.sheetName} belum diatur.`);
       }
 
+      // Target B: Supabase NesaMate via /api/log
       tasks.push(
-        sendLogToBackendAndSupabase(dbRecord)
-          .catch(err => ({ target: "Backend/Supabase", ok: false, err: err.message || err }))
+        sendLogToNesaMateApi(nesaMateRecord)
+          .catch(err => ({ target: "Supabase NesaMate", ok: false, err: err.message || err }))
+      );
+
+      // Target C: Supabase Pribadi (kmxqrwbmtejxvsdlsora)
+      tasks.push(
+        sendLogToOwnSupabase(ownDbRecord)
+          .catch(err => ({ target: "Supabase Pribadi", ok: false, err: err.message || err }))
       );
 
       const results = await Promise.all(tasks);
@@ -1568,10 +1795,23 @@
       if (anySuccess) {
         lastLogTimeLabel = nowTimeStr();
         updateSyncCountdownUi();
+        const wibClockOnly = wibParts.split(" ")[1] || nowTimeStr();
+        triggerSyncCompleteAndClearSlots({
+          clockWib: wibClockOnly,
+          status: currentWorkerStatus,
+          motionText: Number(latestMotionScore).toFixed(3),
+          personText: personDetected ? "Ya" : "Tidak",
+          locationShort: loc.name
+        });
       }
+
       results.forEach(r => {
         if (r.ok) {
-          appendLog(`Terkirim ke ${r.target}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
+          if (r.throttled) {
+            appendLog(`Melewati simpan DB (${r.target}): ${r.reason || "Maks 1x/menit kecuali status berubah"}`);
+          } else {
+            appendLog(`Terkirim ke ${r.target}: ${currentWorkerStatus} (Gerakan: ${latestMotionScore.toFixed(3)})`);
+          }
         } else {
           appendLog(`Gagal kirim ke ${r.target}: ${r.err}`);
         }
