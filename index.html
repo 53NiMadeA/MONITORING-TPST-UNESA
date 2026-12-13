@@ -1550,11 +1550,24 @@
       lastLogSentAt = Date.now();
       updateSyncCountdownUi();
 
-      const recordedAt = new Date().toISOString();
+      const nowObj = new Date();
+      const recordedAtUtc = nowObj.toISOString();
+      // Format waktu lokal WIB (Asia/Jakarta, UTC+7), contoh: 2026-12-13 22:46:03 WIB
+      const wibParts = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(nowObj);
+      const recordedAtWib = `${wibParts} WIB`;
       const noteDetail = `${loc.sopLogNote} | Person=${personDetected ? "Yes" : "No"} | Threshold=${loc.motionThreshold}`;
 
       const sheetsPayload = {
-        timestamp: recordedAt,
+        timestamp: recordedAtWib,
         location: loc.name,
         sheet: loc.sheetName,
         status: currentWorkerStatus,
@@ -1563,8 +1576,9 @@
       };
 
       // Payload teks saja (tanpa gambar/base64/video) sesuai kolom public.tpst_activity_logs
+      // recorded_at diisi waktu lokal WIB agar jam di Supabase pribadi langsung 22:46, bukan 15:46 UTC
       const dbRecord = {
-        recorded_at: recordedAt,
+        recorded_at: recordedAtWib,
         location: loc.name,
         sheet_target: loc.sheetName,
         status: currentWorkerStatus,
